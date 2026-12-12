@@ -21,7 +21,7 @@ from dotenv import load_dotenv
 
 MIN_DISCOUNT_RATE = 15
 POST_COOLDOWN_HOURS = 24
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODELS = ("gemini-flash-latest", "gemini-3.8-flash", "gemini-3.6-flash")
 THREADS_API_BASE = "https://graph.threads.net/v1.0"
 THREADS_MAX_CHARS = 500
 HTTP_TIMEOUT_SEC = 25
@@ -81,7 +81,12 @@ def mark_product_posted(supabase_url: str, service_role_key: str, product_id: st
 
 
 def generate_hook_with_gemini(product: dict[str, Any], gemini_api_key: str) -> str:
-    model = os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
+    custom_model = os.getenv("GEMINI_MODEL", "").strip()
+    candidate_models = (
+        [custom_model, *DEFAULT_GEMINI_MODELS]
+        if custom_model
+        else list(DEFAULT_GEMINI_MODELS)
+    )
     savings = max(0, int(product["avg_price_30d"]) - int(product["current_price"]))
 
     prompt = f"""
@@ -105,32 +110,37 @@ def generate_hook_with_gemini(product: dict[str, Any], gemini_api_key: str) -> s
 5. 문구 본문만 바로 출력할 것.
 """.strip()
 
-    endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    try:
-        resp = requests.post(
-            endpoint,
-            headers={
-                "x-goog-api-key": gemini_api_key,
-                "Content-Type": "application/json",
-            },
-            json={
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {
-                    "temperature": 0.7,
-                    "maxOutputTokens": 220,
+    last_err: Exception | None = None
+    for model in candidate_models:
+        endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        try:
+            resp = requests.post(
+                endpoint,
+                headers={
+                    "x-goog-api-key": gemini_api_key,
+                    "Content-Type": "application/json",
                 },
-            },
-            timeout=HTTP_TIMEOUT_SEC,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-        candidates = data.get("candidates") or []
-        parts = candidates[0]["content"]["parts"] if candidates else []
-        hook = "".join(str(p.get("text") or "") for p in parts).strip()
-        if hook:
-            return hook
-    except Exception as exc:
-        print(f"[post_threads] Gemini API 호출 경고(기본 문구로 대체): {exc}", file=sys.stderr)
+                json={
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {
+                        "temperature": 0.7,
+                        "maxOutputTokens": 220,
+                    },
+                },
+                timeout=HTTP_TIMEOUT_SEC,
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            candidates = data.get("candidates") or []
+            parts = candidates[0]["content"]["parts"] if candidates else []
+            hook = "".join(str(p.get("text") or "") for p in parts).strip()
+            if hook:
+                print(f"[post_threads] Gemini 훅 생성 성공 (model={model})")
+                return hook
+        except Exception as exc:
+            last_err = exc
+
+    print(f"[post_threads] Gemini API 호출 경고(기본 문구로 대체): {last_err}", file=sys.stderr)
 
     # Gemini 호출 실패 시 안전한 기본 훅 문구
     return (
