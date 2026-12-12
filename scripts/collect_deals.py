@@ -212,9 +212,13 @@ def should_append_price_log(logs: list[dict[str, Any]], current_price: int) -> b
     return elapsed >= timedelta(hours=PRICE_LOG_MIN_INTERVAL_HOURS)
 
 
-def build_badge_note(item: dict[str, Any], is_all_time_low: bool) -> str | None:
+def build_badge_note(
+    item: dict[str, Any], is_all_time_low: bool, is_goldbox: bool = False
+) -> str | None:
     if is_all_time_low:
         return "역대 최저가"
+    if is_goldbox:
+        return "골드박스"
     if item.get("isRocket"):
         return "로켓배송"
     if item.get("isFreeShipping"):
@@ -236,7 +240,7 @@ def collect_and_sync(dry_run: bool = False) -> None:
     supabase = SupabaseAdminClient(supabase_url, supabase_service_key)
 
     # 1) 쿠팡 골드박스 + 카테고리 베스트 조회 (중복 productId 제거)
-    collected: dict[str, tuple[dict[str, Any], str]] = {}
+    collected: dict[str, tuple[dict[str, Any], str, bool]] = {}
 
     print("[collect_deals] 쿠팡 골드박스 특가 조회 시작...")
     try:
@@ -244,7 +248,7 @@ def collect_and_sync(dry_run: bool = False) -> None:
             pid = str(item.get("productId") or "").strip()
             if pid and pid not in collected:
                 cat = infer_site_category(str(item.get("categoryName") or ""))
-                collected[pid] = (item, cat)
+                collected[pid] = (item, cat, True)
     except Exception as exc:
         print(f"[collect_deals] 골드박스 조회 경고: {exc}", file=sys.stderr)
 
@@ -254,7 +258,7 @@ def collect_and_sync(dry_run: bool = False) -> None:
             for item in coupang.fetch_best_category(cat_id, limit=20):
                 pid = str(item.get("productId") or "").strip()
                 if pid and pid not in collected:
-                    collected[pid] = (item, site_category)
+                    collected[pid] = (item, site_category, False)
         except Exception as exc:
             print(f"[collect_deals] 카테고리 {cat_id} 조회 경고: {exc}", file=sys.stderr)
 
@@ -264,7 +268,7 @@ def collect_and_sync(dry_run: bool = False) -> None:
     tracked_count = 0
     logs_inserted = 0
 
-    for external_id, (item, site_category) in collected.items():
+    for external_id, (item, site_category, is_goldbox) in collected.items():
         name = str(item.get("productName") or "").strip()
         thumbnail_url = str(item.get("productImage") or "").strip()
         affiliate_url = str(item.get("productUrl") or "").strip()
@@ -307,7 +311,9 @@ def collect_and_sync(dry_run: bool = False) -> None:
         lowest_price_all_time = min(prev_lowest, current_price)
         is_drop_deal = discount_rate >= MIN_DISCOUNT_RATE
         badge_note = build_badge_note(
-            item, is_all_time_low=(is_drop_deal and current_price <= lowest_price_all_time)
+            item,
+            is_all_time_low=(is_drop_deal and current_price <= lowest_price_all_time),
+            is_goldbox=is_goldbox,
         )
 
         record = {
@@ -322,8 +328,8 @@ def collect_and_sync(dry_run: bool = False) -> None:
             "discount_rate": discount_rate,
             "affiliate_url": affiliate_url,
             "badge_note": badge_note,
-            # 30일 평균 대비 15% 이상 하락 상품만 웹사이트에 노출 (나머지는 가격 이력 누적용 비노출)
-            "is_active": is_drop_deal,
+            # 수집된 골드박스·베스트 특가는 웹사이트에 바로 노출 (스레드 발행은 discount_rate >= 15만 유지)
+            "is_active": True,
         }
 
         if dry_run:

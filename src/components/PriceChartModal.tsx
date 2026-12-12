@@ -121,9 +121,15 @@ export default function PriceChartModal({
               >
                 {product.platform}
               </span>
-              <span className="inline-flex items-center gap-0.5 rounded-md bg-rose-600 px-2 py-0.5 text-[11px] font-extrabold leading-none text-white">
-                <TrendingDown className="h-3 w-3" />-{product.discountRate}%
-              </span>
+              {product.discountRate > 0 ? (
+                <span className="inline-flex items-center gap-0.5 rounded-md bg-rose-600 px-2 py-0.5 text-[11px] font-extrabold leading-none text-white">
+                  <TrendingDown className="h-3 w-3" />-{product.discountRate}%
+                </span>
+              ) : (
+                <span className="inline-flex items-center rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-bold leading-none text-white">
+                  실시간 추적중
+                </span>
+              )}
             </div>
             <h3
               id="price-chart-modal-title"

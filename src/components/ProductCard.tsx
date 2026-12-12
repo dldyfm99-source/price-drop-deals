@@ -11,25 +11,33 @@ interface ProductCardProps {
 export default function ProductCard({ product, onOpenChart }: ProductCardProps) {
   const isCoupang = product.platform === "쿠팡";
   const savings = product.avgPrice30d - product.currentPrice;
-  const isAllTimeLow = product.currentPrice <= product.lowestPriceAllTime;
+  const hasDiscount = product.discountRate > 0;
+  const isAllTimeLow =
+    hasDiscount && product.currentPrice <= product.lowestPriceAllTime;
 
   return (
     <article className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all duration-200 hover:border-slate-300 hover:shadow-md">
       {/* Main Content: Horizontal on mobile, vertical on sm+ */}
       <div className="flex flex-row gap-3.5 p-3.5 sm:flex-col sm:gap-3 sm:p-4">
         {/* Thumbnail */}
-        <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-slate-50 sm:aspect-square sm:h-auto sm:w-full">
+        <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-white sm:aspect-square sm:h-auto sm:w-full">
           <img
             src={product.thumbnail}
             alt={product.name}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
           />
-          {/* Red Discount Rate Badge */}
-          <span className="absolute top-2 left-2 inline-flex items-center gap-0.5 rounded-lg bg-rose-600 px-2 py-0.5 text-xs font-extrabold tracking-tight text-white shadow-sm sm:px-2.5 sm:py-1 sm:text-sm">
-            <TrendingDown className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-            -{product.discountRate}%
-          </span>
+          {/* Discount Rate Badge (or Goldbox / Live Tracking Badge) */}
+          {hasDiscount ? (
+            <span className="absolute top-2 left-2 inline-flex items-center gap-0.5 rounded-lg bg-rose-600 px-2 py-0.5 text-xs font-extrabold tracking-tight text-white shadow-sm sm:px-2.5 sm:py-1 sm:text-sm">
+              <TrendingDown className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+              -{product.discountRate}%
+            </span>
+          ) : (
+            <span className="absolute top-2 left-2 inline-flex items-center rounded-lg bg-slate-900/85 px-2 py-0.5 text-[11px] font-bold tracking-tight text-white shadow-sm backdrop-blur-xs sm:px-2.5 sm:py-1 sm:text-xs">
+              {product.badgeNote === "골드박스" ? "골드박스" : "실시간 특가"}
+            </span>
+          )}
 
           {/* All-time low pill on desktop thumbnail */}
           {isAllTimeLow && (
@@ -80,12 +88,18 @@ export default function ProductCard({ product, onOpenChart }: ProductCardProps) 
 
           {/* Pricing Section */}
           <div className="mt-2.5 sm:mt-3">
-            <div className="flex items-center gap-1.5 text-xs text-slate-400">
-              <span>30일 평균</span>
-              <span className="line-through decoration-slate-400">
-                {formatWon(product.avgPrice30d)}
-              </span>
-            </div>
+            {savings > 0 ? (
+              <div className="flex items-center gap-1.5 text-xs text-slate-400">
+                <span>30일 평균</span>
+                <span className="line-through decoration-slate-400">
+                  {formatWon(product.avgPrice30d)}
+                </span>
+              </div>
+            ) : (
+              <div className="text-[11px] font-medium text-slate-400">
+                30일 가격 추이 수집 중
+              </div>
+            )}
             <div className="mt-0.5 flex flex-wrap items-baseline gap-2">
               <span className="text-lg font-extrabold tracking-tight text-slate-950 sm:text-xl">
                 {formatWon(product.currentPrice)}
