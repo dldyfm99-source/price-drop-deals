@@ -7,7 +7,6 @@ import {
   Bell,
   Check,
   Database,
-  ExternalLink,
   Flame,
   Link2,
   RefreshCw,
@@ -53,7 +52,6 @@ export default function DealFeedClient() {
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
 
   const [copiedLink, setCopiedLink] = useState(false);
-  const [alertModalOpen, setAlertModalOpen] = useState(false);
 
   const loadProducts = useCallback(async (isManualRefresh = false) => {
     if (isManualRefresh) {
@@ -240,15 +238,16 @@ export default function DealFeedClient() {
                 )}
               </button>
 
-              <button
-                type="button"
-                onClick={() => setAlertModalOpen(true)}
-                aria-label="급락 알림방 안내"
+              <a
+                href={THREADS_CHANNEL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="사자구 스레드 급락 알림방 바로가기"
                 className="felt-patch-honey inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-white transition-transform hover:brightness-95 active:translate-y-0.5"
               >
                 <Bell className="h-3.5 w-3.5" />
                 <span>급락 알림방</span>
-              </button>
+              </a>
 
               <button
                 type="button"
@@ -575,61 +574,6 @@ export default function DealFeedClient() {
         product={activeProduct}
         onClose={() => setActiveProduct(null)}
       />
-
-      {/* 급락 알림방 안내 모달 (추후 오픈채팅/텔레그램 링크 연결 자리) */}
-      {alertModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2a1c12]/60 p-4 backdrop-blur-[2px]"
-          onClick={() => setAlertModalOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="alert-room-modal-title"
-        >
-          <div
-            className="felt-modal w-full max-w-sm overflow-hidden rounded-[28px] p-6 text-center"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="relative z-10">
-              <img
-                src="/images/sajagu-felt.jpg"
-                alt="사자구"
-                className="mx-auto h-16 w-16 rounded-2xl border-2 border-dashed border-[#d99d62]"
-              />
-              <h3
-                id="alert-room-modal-title"
-                className="font-display mt-3 text-lg text-[#3a291e]"
-              >
-                🔔 사자구 급락 알림방
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[#7b6654] sm:text-sm">
-                카카오톡 오픈채팅·텔레그램 실시간 알림방이 곧 오픈됩니다!
-                <br />
-                지금은 <strong className="text-[#3a291e]">사자구 스레드(@sajagu99)</strong>에서
-                15% 이상 급락 특가를 가장 먼저 받아보실 수 있어요.
-              </p>
-
-              <div className="mt-5 flex flex-col gap-2">
-                <a
-                  href={THREADS_CHANNEL_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="felt-btn-primary inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold sm:text-sm"
-                >
-                  사자구 스레드(@sajagu99) 팔로우하기
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setAlertModalOpen(false)}
-                  className="felt-btn-secondary cursor-pointer rounded-xl py-2.5 text-xs font-bold sm:text-sm"
-                >
-                  닫기
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
