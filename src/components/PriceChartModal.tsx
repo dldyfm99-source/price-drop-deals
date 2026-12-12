@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { ExternalLink, Sparkles, TrendingDown, X } from "lucide-react";
+import { ArrowRight, Sparkles, TrendingDown, X } from "lucide-react";
 import {
   CartesianGrid,
   Line,
@@ -12,7 +12,12 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { PricePoint, Product, formatWon } from "@/data/products";
+import {
+  PricePoint,
+  Product,
+  formatWon,
+  getProductPricing,
+} from "@/data/products";
 
 interface PriceChartModalProps {
   product: Product | null;
@@ -83,6 +88,7 @@ export default function PriceChartModal({
 
   if (!product) return null;
 
+  const pricing = getProductPricing(product);
   const prices = product.priceHistory.map((p) => p.price);
   const minVal = Math.min(...prices, product.lowestPriceAllTime);
   const maxVal = Math.max(...prices, product.avgPrice30d);
@@ -91,6 +97,10 @@ export default function PriceChartModal({
   const yMax = Math.ceil((maxVal + padding) / 500) * 500;
 
   const isCoupang = product.platform === "쿠팡";
+  const ctaLabel =
+    pricing.savingsAmount > 0
+      ? `지금 -${formatWon(pricing.savingsAmount)} 할인가 보기`
+      : `${product.platform} 최저가 확인`;
 
   return (
     <div
@@ -112,7 +122,7 @@ export default function PriceChartModal({
         {/* Header */}
         <div className="relative z-10 flex items-start justify-between gap-3 border-b-2 border-dashed border-[#e8dbc7] px-6 pt-3 pb-4 sm:pt-5">
           <div className="min-w-0">
-            <div className="mb-1.5 flex items-center gap-1.5">
+            <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
               <span
                 className={`inline-flex items-center rounded-lg border border-dashed px-2 py-0.5 text-[11px] font-bold leading-none ${
                   isCoupang
@@ -122,9 +132,14 @@ export default function PriceChartModal({
               >
                 {product.platform}
               </span>
-              {product.discountRate > 0 ? (
+              {pricing.drop30dRate > 0 ? (
                 <span className="felt-patch-berry font-display inline-flex items-center gap-0.5 rounded-lg px-2 py-0.5 text-[11px] leading-none text-white">
-                  <TrendingDown className="h-3 w-3" />-{product.discountRate}%
+                  <TrendingDown className="h-3 w-3" />
+                  30일 평균 대비 -{pricing.drop30dRate}%
+                </span>
+              ) : pricing.discountRate > 0 ? (
+                <span className="felt-patch-berry font-display inline-flex items-center gap-0.5 rounded-lg px-2 py-0.5 text-[11px] leading-none text-white">
+                  <TrendingDown className="h-3 w-3" />정가 대비 -{pricing.discountRate}%
                 </span>
               ) : (
                 <span className="felt-patch-honey font-display inline-flex items-center gap-0.5 rounded-lg px-2 py-0.5 text-[11px] leading-none text-white">
@@ -263,10 +278,10 @@ export default function PriceChartModal({
             href={product.affiliateUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="felt-btn-primary inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl py-3 text-sm font-bold"
+            className="felt-btn-primary inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-3 text-sm font-bold"
           >
-            {product.platform}에서 최저가 보기
-            <ExternalLink className="h-4 w-4" />
+            <span className="truncate">{ctaLabel}</span>
+            <ArrowRight className="h-4 w-4 shrink-0" />
           </a>
         </div>
       </div>

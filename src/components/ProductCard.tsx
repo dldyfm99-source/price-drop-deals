@@ -1,7 +1,7 @@
 "use client";
 
-import { ExternalLink, LineChart, Sparkles, TrendingDown } from "lucide-react";
-import { Product, formatWon } from "@/data/products";
+import { ArrowRight, LineChart, Sparkles, TrendingDown } from "lucide-react";
+import { Product, formatWon, getProductPricing } from "@/data/products";
 
 interface ProductCardProps {
   product: Product;
@@ -10,10 +10,15 @@ interface ProductCardProps {
 
 export default function ProductCard({ product, onOpenChart }: ProductCardProps) {
   const isCoupang = product.platform === "쿠팡";
-  const savings = product.avgPrice30d - product.currentPrice;
-  const hasDiscount = product.discountRate > 0;
+  const pricing = getProductPricing(product);
+  const hasDiscount = pricing.discountRate > 0;
   const isAllTimeLow =
     hasDiscount && product.currentPrice <= product.lowestPriceAllTime;
+
+  const ctaLabel =
+    pricing.savingsAmount > 0
+      ? `지금 -${formatWon(pricing.savingsAmount)} 할인가 보기`
+      : `${product.platform} 최저가 확인`;
 
   return (
     <article className="felt-card group flex flex-col justify-between overflow-hidden">
@@ -28,11 +33,11 @@ export default function ProductCard({ product, onOpenChart }: ProductCardProps) 
             className="h-full w-full rounded-xl object-contain transition-transform duration-300 group-hover:scale-[1.04]"
           />
 
-          {/* Hand-stitched Felt Patch Badge */}
+          {/* Top-Left Hand-stitched Felt Patch Badge */}
           {hasDiscount ? (
             <span className="felt-patch-berry font-display absolute top-2 left-2 inline-flex items-center gap-0.5 rounded-xl px-2.5 py-0.5 text-xs tracking-tight text-white sm:px-3 sm:py-1 sm:text-sm">
               <TrendingDown className="h-3.5 w-3.5" />
-              -{product.discountRate}%
+              -{pricing.discountRate}%
             </span>
           ) : (
             <span className="felt-patch-honey font-display absolute top-2 left-2 inline-flex items-center gap-1 rounded-xl px-2.5 py-0.5 text-[11px] text-white sm:px-2.5 sm:py-1 sm:text-xs">
@@ -90,11 +95,21 @@ export default function ProductCard({ product, onOpenChart }: ProductCardProps) 
 
           {/* Pricing Section */}
           <div className="mt-2.5 sm:mt-3">
-            {savings > 0 ? (
+            {/* Emphasized 30-day average drop badge when 30d data exists */}
+            {pricing.drop30dRate > 0 && (
+              <div className="mb-1">
+                <span className="inline-flex items-center gap-1 rounded-lg border border-dashed border-[#eab5b2] bg-[#fdf0ef] px-2 py-0.5 text-[11px] font-extrabold text-[#c83d37]">
+                  <TrendingDown className="h-3 w-3" />
+                  30일 평균 대비 -{pricing.drop30dRate}%
+                </span>
+              </div>
+            )}
+
+            {pricing.savingsAmount > 0 ? (
               <div className="flex items-center gap-1.5 text-xs text-[#9b8572]">
-                <span>30일 평균</span>
+                <span>{pricing.referenceLabel}</span>
                 <span className="line-through decoration-[#b7a28e]">
-                  {formatWon(product.avgPrice30d)}
+                  {formatWon(pricing.referencePrice)}
                 </span>
               </div>
             ) : (
@@ -102,13 +117,14 @@ export default function ProductCard({ product, onOpenChart }: ProductCardProps) 
                 사자구가 30일 가격 추이 기록 중
               </div>
             )}
-            <div className="mt-0.5 flex flex-wrap items-baseline gap-2">
+
+            <div className="mt-0.5 flex flex-wrap items-baseline gap-1.5">
               <span className="text-lg font-extrabold tracking-tight text-[#2e1f16] sm:text-xl">
                 {formatWon(product.currentPrice)}
               </span>
-              {savings > 0 && (
+              {pricing.savingsAmount > 0 && (
                 <span className="rounded-md bg-[#fdeae8] px-1.5 py-0.5 text-xs font-extrabold text-[#c83d37]">
-                  -{formatWon(savings)}
+                  -{formatWon(pricing.savingsAmount)}
                 </span>
               )}
             </div>
@@ -117,24 +133,24 @@ export default function ProductCard({ product, onOpenChart }: ProductCardProps) 
       </div>
 
       {/* Action Buttons */}
-      <div className="relative z-10 grid grid-cols-2 gap-2.5 border-t border-dashed border-[#e5d8c4] bg-[#faf4e9]/85 px-4 py-3">
+      <div className="relative z-10 flex items-center gap-2 border-t border-dashed border-[#e5d8c4] bg-[#faf4e9]/85 px-4 py-3">
         <button
           type="button"
           onClick={() => onOpenChart(product)}
-          className="felt-btn-secondary inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold sm:text-[13px]"
+          className="felt-btn-secondary inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl px-2.5 py-2.5 text-xs font-bold sm:px-3 sm:text-[13px]"
         >
           <LineChart className="h-4 w-4 text-[#8c6b4f]" />
-          가격 그래프
+          <span>그래프</span>
         </button>
 
         <a
           href={product.affiliateUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="felt-btn-primary inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold sm:text-[13px]"
+          className="felt-btn-primary inline-flex flex-1 items-center justify-center gap-1 rounded-xl px-3 py-2.5 text-xs font-bold sm:text-[13px]"
         >
-          최저가 보기
-          <ExternalLink className="h-3.5 w-3.5" />
+          <span className="truncate">{ctaLabel}</span>
+          <ArrowRight className="h-3.5 w-3.5 shrink-0" />
         </a>
       </div>
     </article>

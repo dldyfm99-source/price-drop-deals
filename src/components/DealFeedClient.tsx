@@ -4,8 +4,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   ArrowDownWideNarrow,
+  Bell,
+  Check,
   Database,
+  ExternalLink,
   Flame,
+  Link2,
   RefreshCw,
   Search,
   Sparkles,
@@ -14,19 +18,27 @@ import {
 import {
   CATEGORIES,
   Category,
+  PLATFORM_FILTERS,
+  POPULAR_KEYWORDS,
+  PlatformFilter,
   Product,
   SORT_OPTIONS,
   SortOption,
+  getProductPricing,
 } from "@/data/products";
 import { fetchProductsFromSupabase } from "@/lib/deals";
 import ProductCard from "./ProductCard";
 import PriceChartModal from "./PriceChartModal";
+import TopDealsSection from "./TopDealsSection";
 
 type LoadState =
   | { status: "loading" }
   | { status: "not_configured" }
   | { status: "error"; message: string }
   | { status: "ready" };
+
+const SHARE_SHORT_URL = "https://is.gd/sajagu99";
+const THREADS_CHANNEL_URL = "https://www.threads.com/@sajagu99";
 
 export default function DealFeedClient() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -35,8 +47,13 @@ export default function DealFeedClient() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<Category>("전체");
+  const [selectedPlatform, setSelectedPlatform] =
+    useState<PlatformFilter>("전체");
   const [sortBy, setSortBy] = useState<SortOption>("discount");
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
+
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [alertModalOpen, setAlertModalOpen] = useState(false);
 
   const loadProducts = useCallback(async (isManualRefresh = false) => {
     if (isManualRefresh) {
@@ -65,24 +82,82 @@ export default function DealFeedClient() {
     void loadProducts(false);
   }, [loadProducts]);
 
+  const handleCopyLink = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(SHARE_SHORT_URL);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = SHARE_SHORT_URL;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+    setCopiedLink(true);
+    window.setTimeout(() => setCopiedLink(false), 2200);
+  }, []);
+
+  // Top 3 biggest price drops (or top Goldbox deals when all are 0%)
+  const top3Products = useMemo(() => {
+    return [...products]
+      .sort((a, b) => {
+        const pa = getProductPricing(a);
+        const pb = getProductPricing(b);
+        if (pb.discountRate !== pa.discountRate) {
+          return pb.discountRate - pa.discountRate;
+        }
+        if (pb.savingsAmount !== pa.savingsAmount) {
+          return pb.savingsAmount - pa.savingsAmount;
+        }
+        const aGold = a.badgeNote === "골드박스" ? 1 : 0;
+        const bGold = b.badgeNote === "골드박스" ? 1 : 0;
+        if (bGold !== aGold) return bGold - aGold;
+        return (
+          new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+        );
+      })
+      .slice(0, 3);
+  }, [products]);
+
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
     const filtered = products.filter((product) => {
       const matchesCategory =
         selectedCategory === "전체" || product.category === selectedCategory;
+      const matchesPlatform =
+        selectedPlatform === "전체" || product.platform === selectedPlatform;
       const matchesQuery =
         query.length === 0 ||
         product.name.toLowerCase().includes(query) ||
         product.platform.toLowerCase().includes(query) ||
-        product.category.toLowerCase().includes(query);
+        product.category.toLowerCase().includes(query) ||
+        (query === "과일" &&
+          /(사과|딸기|귤|배|포도|바나나|토마토|복숭아|오렌지|블루베리|샤인머스캣)/.test(
+            product.name
+          ));
 
-      return matchesCategory && matchesQuery;
+      return matchesCategory && matchesPlatform && matchesQuery;
     });
 
     return [...filtered].sort((a, b) => {
       if (sortBy === "discount") {
-        return b.discountRate - a.discountRate;
+        const pa = getProductPricing(a);
+        const pb = getProductPricing(b);
+        if (pb.discountRate !== pa.discountRate) {
+          return pb.discountRate - pa.discountRate;
+        }
+        if (pb.savingsAmount !== pa.savingsAmount) {
+          return pb.savingsAmount - pa.savingsAmount;
+        }
+        const aGold = a.badgeNote === "골드박스" ? 1 : 0;
+        const bGold = b.badgeNote === "골드박스" ? 1 : 0;
+        if (bGold !== aGold) return bGold - aGold;
+        return (
+          new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+        );
       }
       if (sortBy === "latest") {
         return (
@@ -91,7 +166,14 @@ export default function DealFeedClient() {
       }
       return a.currentPrice - b.currentPrice;
     });
-  }, [products, searchQuery, selectedCategory, sortBy]);
+  }, [products, searchQuery, selectedCategory, selectedPlatform, sortBy]);
+
+  const showTop3 =
+    loadState.status === "ready" &&
+    top3Products.length > 0 &&
+    searchQuery.trim().length === 0 &&
+    selectedCategory === "전체" &&
+    selectedPlatform === "전체";
 
   return (
     <div className="felt-canvas min-h-screen pb-16">
@@ -102,11 +184,11 @@ export default function DealFeedClient() {
         </p>
       </div>
 
-      {/* 2. 상단 펠트 브랜드 헤더 (사자구 양모 펠트 마스코트) */}
+      {/* 2. 상단 펠트 브랜드 헤더 */}
       <header className="felt-header">
         <div className="mx-auto max-w-5xl px-4 pt-4 pb-3.5 sm:px-6 sm:pt-5">
-          {/* Mascot & Brand Title Row */}
-          <div className="flex items-center justify-between gap-3">
+          {/* Mascot & Brand Title Row + Right Actions */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 sm:gap-3.5">
               {/* Needle-felted Sajagu Mascot Medallion */}
               <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl border-2 border-dashed border-[#d99d62] bg-[#f6f1e7] p-0.5 shadow-[0_4px_10px_rgba(145,92,42,0.18)] sm:h-16 sm:w-16">
@@ -137,22 +219,54 @@ export default function DealFeedClient() {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => void loadProducts(true)}
-              disabled={isRefreshing || loadState.status === "loading"}
-              aria-label="특가 목록 새로고침"
-              className="felt-btn-secondary inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${
-                  isRefreshing || loadState.status === "loading"
-                    ? "animate-spin"
-                    : ""
-                }`}
-              />
-              <span className="hidden sm:inline">새로고침</span>
-            </button>
+            {/* Header Utility Buttons: 링크 복사 / 급락 알림방 / 새로고침 */}
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={() => void handleCopyLink()}
+                aria-label="사이트 링크 복사"
+                className="felt-btn-secondary inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold"
+              >
+                {copiedLink ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-[#2f7a49]" />
+                    <span className="text-[#2f7a49]">복사됨!</span>
+                  </>
+                ) : (
+                  <>
+                    <Link2 className="h-3.5 w-3.5 text-[#8c6b4f]" />
+                    <span>링크 복사</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAlertModalOpen(true)}
+                aria-label="급락 알림방 안내"
+                className="felt-patch-honey inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-white transition-transform hover:brightness-95 active:translate-y-0.5"
+              >
+                <Bell className="h-3.5 w-3.5" />
+                <span>급락 알림방</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void loadProducts(true)}
+                disabled={isRefreshing || loadState.status === "loading"}
+                aria-label="특가 목록 새로고침"
+                className="felt-btn-secondary inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${
+                    isRefreshing || loadState.status === "loading"
+                      ? "animate-spin"
+                      : ""
+                  }`}
+                />
+                <span className="hidden sm:inline">새로고침</span>
+              </button>
+            </div>
           </div>
 
           {/* Stitched Felt Search Input */}
@@ -162,7 +276,7 @@ export default function DealFeedClient() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="사자구에게 상품 찾아달라기 (예: 에어팟, 생수, 커피, 베개)"
+              placeholder="사자구에게 상품 찾아달라기 (예: 에어팟, 생수, 과일, 핫팩)"
               aria-label="상품명 검색"
               className="felt-input w-full rounded-2xl py-2.5 pr-10 pl-10.5 text-sm font-medium text-[#3a291e] placeholder:text-[#a6907b] transition-all focus:outline-none"
             />
@@ -178,34 +292,107 @@ export default function DealFeedClient() {
             )}
           </div>
 
-          {/* Horizontal Scrollable Felt Patch Category Tabs */}
-          <nav
-            aria-label="카테고리 선택"
-            className="no-scrollbar -mx-4 mt-3.5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
+          {/* 4-A. 인기 키워드 칩 (1-Click Quick Search) */}
+          <div
+            aria-label="인기 검색 키워드"
+            className="no-scrollbar -mx-4 mt-2.5 flex items-center gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0"
           >
-            {CATEGORIES.map((category) => {
-              const isSelected = selectedCategory === category;
+            <span className="shrink-0 text-[11px] font-bold text-[#9c846f]">
+              인기
+            </span>
+            {POPULAR_KEYWORDS.map((keyword) => {
+              const isActive =
+                searchQuery.trim().toLowerCase() === keyword.toLowerCase();
               return (
                 <button
-                  key={category}
+                  key={keyword}
                   type="button"
-                  onClick={() => setSelectedCategory(category)}
-                  className={`font-display shrink-0 cursor-pointer rounded-2xl px-4 py-1.5 text-sm transition-all ${
-                    isSelected
-                      ? "felt-patch-cocoa text-[#fffaf2]"
-                      : "border border-dashed border-[#d8c6ae] bg-[#f4ece0] text-[#6d5745] hover:bg-[#ebe0ce]"
+                  onClick={() => setSearchQuery(isActive ? "" : keyword)}
+                  className={`shrink-0 cursor-pointer rounded-full border border-dashed px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                    isActive
+                      ? "border-[#d34942] bg-[#fdeae8] text-[#c83d37]"
+                      : "border-[#dfd1bc] bg-[#fffdf8] text-[#6d5745] hover:border-[#c8b295] hover:bg-[#f6efe3]"
                   }`}
                 >
-                  {category}
+                  #{keyword}
                 </button>
               );
             })}
-          </nav>
+          </div>
+
+          {/* 4-B. 가로 스크롤 카테고리 탭 + 플랫폼 필터(전체/쿠팡/토스) */}
+          <div className="mt-3.5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <nav
+              aria-label="카테고리 선택"
+              className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:px-0"
+            >
+              {CATEGORIES.map((category) => {
+                const isSelected = selectedCategory === category;
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setSelectedCategory(category)}
+                    className={`font-display shrink-0 cursor-pointer rounded-2xl px-4 py-1.5 text-sm transition-all ${
+                      isSelected
+                        ? "felt-patch-cocoa text-[#fffaf2]"
+                        : "border border-dashed border-[#d8c6ae] bg-[#f4ece0] text-[#6d5745] hover:bg-[#ebe0ce]"
+                    }`}
+                  >
+                    {category}
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* Platform Filter Pills (전체 / 쿠팡 / 토스) */}
+            <div
+              role="group"
+              aria-label="플랫폼 필터"
+              className="inline-flex w-fit items-center gap-1 rounded-2xl border-2 border-dashed border-[#dfd1bc] bg-[#fffdf8] p-1"
+            >
+              {PLATFORM_FILTERS.map((platform) => {
+                const active = selectedPlatform === platform;
+                return (
+                  <button
+                    key={platform}
+                    type="button"
+                    onClick={() => setSelectedPlatform(platform)}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-bold transition-colors sm:text-xs ${
+                      active
+                        ? platform === "쿠팡"
+                          ? "bg-[#fbe9e8] text-[#c33c36]"
+                          : platform === "토스"
+                            ? "bg-[#e9f2fc] text-[#2860b5]"
+                            : "bg-[#4a3525] text-[#fffaf2]"
+                        : "text-[#7b6654] hover:bg-[#f5ede0] hover:text-[#3a291e]"
+                    }`}
+                  >
+                    {platform === "쿠팡" && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#d34942]" />
+                    )}
+                    {platform === "토스" && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#2860b5]" />
+                    )}
+                    {platform}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </header>
 
       {/* Main Feed */}
       <main className="mx-auto max-w-5xl px-4 pt-5 sm:px-6 sm:pt-6">
+        {/* 2. 오늘의 급락 TOP 3 하이라이트 섹션 */}
+        {showTop3 && (
+          <TopDealsSection
+            products={top3Products}
+            onOpenChart={(item) => setActiveProduct(item)}
+          />
+        )}
+
         {/* Toolbar: Count + Sort */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs font-bold text-[#6e5846] sm:text-sm">
@@ -351,16 +538,17 @@ export default function DealFeedClient() {
                 className="h-20 w-20 rounded-2xl border-2 border-dashed border-[#d99d62] opacity-90"
               />
               <p className="font-display mt-3 text-base text-[#3a291e]">
-                찾으시는 상품이 아직 없어요!
+                조건에 맞는 상품이 아직 없어요!
               </p>
               <p className="mt-1 text-xs text-[#7b6654]">
-                다른 검색어나 카테고리를 눌러 구경해 보세요.
+                다른 키워드나 플랫폼·카테고리를 선택해 구경해 보세요.
               </p>
               <button
                 type="button"
                 onClick={() => {
                   setSearchQuery("");
                   setSelectedCategory("전체");
+                  setSelectedPlatform("전체");
                 }}
                 className="felt-btn-primary mt-4 cursor-pointer rounded-xl px-5 py-2 text-xs font-bold"
               >
@@ -387,6 +575,61 @@ export default function DealFeedClient() {
         product={activeProduct}
         onClose={() => setActiveProduct(null)}
       />
+
+      {/* 급락 알림방 안내 모달 (추후 오픈채팅/텔레그램 링크 연결 자리) */}
+      {alertModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2a1c12]/60 p-4 backdrop-blur-[2px]"
+          onClick={() => setAlertModalOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="alert-room-modal-title"
+        >
+          <div
+            className="felt-modal w-full max-w-sm overflow-hidden rounded-[28px] p-6 text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative z-10">
+              <img
+                src="/images/sajagu-felt.jpg"
+                alt="사자구"
+                className="mx-auto h-16 w-16 rounded-2xl border-2 border-dashed border-[#d99d62]"
+              />
+              <h3
+                id="alert-room-modal-title"
+                className="font-display mt-3 text-lg text-[#3a291e]"
+              >
+                🔔 사자구 급락 알림방
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-[#7b6654] sm:text-sm">
+                카카오톡 오픈채팅·텔레그램 실시간 알림방이 곧 오픈됩니다!
+                <br />
+                지금은 <strong className="text-[#3a291e]">사자구 스레드(@sajagu99)</strong>에서
+                15% 이상 급락 특가를 가장 먼저 받아보실 수 있어요.
+              </p>
+
+              <div className="mt-5 flex flex-col gap-2">
+                <a
+                  href={THREADS_CHANNEL_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="felt-btn-primary inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold sm:text-sm"
+                >
+                  사자구 스레드(@sajagu99) 팔로우하기
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setAlertModalOpen(false)}
+                  className="felt-btn-secondary cursor-pointer rounded-xl py-2.5 text-xs font-bold sm:text-sm"
+                >
+                  닫기
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

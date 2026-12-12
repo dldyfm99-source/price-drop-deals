@@ -1,5 +1,11 @@
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
-import type { Category, Platform, PricePoint, Product } from "@/data/products";
+import {
+  type Category,
+  type Platform,
+  type PricePoint,
+  type Product,
+  getProductPricing,
+} from "@/data/products";
 
 interface PriceLogRow {
   price: number;
@@ -12,6 +18,7 @@ interface ProductRow {
   category: string;
   platform: string;
   thumbnail_url: string;
+  original_price: number | null;
   avg_price_30d: number;
   current_price: number;
   lowest_price_all_time: number;
@@ -34,9 +41,39 @@ const VALID_CATEGORIES = new Set<Exclude<Category, "전체">>([
   "생활용품",
 ]);
 
-function normalizeCategory(value: string): Exclude<Category, "전체"> {
-  if (VALID_CATEGORIES.has(value as Exclude<Category, "전체">)) {
-    return value as Exclude<Category, "전체">;
+const NOISY_PATTERNS: RegExp[] = [
+  /(입장권|이용권|티켓|교환권|금액권|예약권|숙박권|패키지권|뷔페권)/i,
+  /^[♥♡★☆※\s]*스탠다드\s*$/,
+  /^[A-Za-z]?[0-9]{1,2}\.\s*.*(입장권|이용권|한정수량)/,
+];
+
+const NON_FOOD_PATTERN =
+  /(커피머신|정수기|에그찜기|전자레인지|주방저울|트레이|에어프라이어)/i;
+const FOOD_PATTERN =
+  /(로켓프레시|냉동|김치|묵은지|쭈꾸미|사과|딸기|과일|마늘|깻잎|두부|구운란|대란|계란|달걀|숙주|콩나물|오이|알배기|양배추|양파|대파|청경채|고추|버섯|파프리카|감자|고구마|식빵|빵|크래커|주스|두유|우유|요거트|생수|샘물|보리|탄산|음료|흰밥|햇반|육개장|캐모마일|만두|라면|과자|고기|삼겹살|닭가슴살)/i;
+const ESSENTIALS_PATTERN =
+  /(화장지|휴지|물티슈|기저귀|마스크|바디워시|샴푸|린스|치약|칫솔|세제|섬유유연제|건전지|핫팩|지퍼백|롤백|위생백)/i;
+
+function isNoisyProductName(name: string): boolean {
+  const trimmed = name.trim();
+  if (!trimmed) return true;
+  if (NOISY_PATTERNS.some((pattern) => pattern.test(trimmed))) return true;
+  const meaningful = trimmed.replace(/[^가-힣a-zA-Z0-9]/g, "");
+  return meaningful.length <= 4;
+}
+
+function refineCategory(
+  name: string,
+  dbCategory: string
+): Exclude<Category, "전체"> {
+  if (!NON_FOOD_PATTERN.test(name) && FOOD_PATTERN.test(name)) {
+    return "식품";
+  }
+  if (!NON_FOOD_PATTERN.test(name) && ESSENTIALS_PATTERN.test(name)) {
+    return "생필품";
+  }
+  if (VALID_CATEGORIES.has(dbCategory as Exclude<Category, "전체">)) {
+    return dbCategory as Exclude<Category, "전체">;
   }
   return "생활용품";
 }
@@ -72,6 +109,7 @@ function mapRowToProduct(row: ProductRow): Product {
       new Date(a.recorded_at).getTime() - new Date(b.recorded_at).getTime()
   );
 
+  const has30dHistory = sortedLogs.length >= 2;
   const priceHistory: PricePoint[] =
     sortedLogs.length > 0
       ? sortedLogs.map((log) => ({
@@ -85,21 +123,32 @@ function mapRowToProduct(row: ProductRow): Product {
           },
         ];
 
-  return {
+  const baseProduct: Product = {
     id: row.id,
     name: row.name,
-    category: normalizeCategory(row.category),
+    category: refineCategory(row.name, row.category),
     platform: normalizePlatform(row.platform),
     thumbnail: row.thumbnail_url,
+    originalPrice:
+      row.original_price && row.original_price > row.current_price
+        ? row.original_price
+        : undefined,
     avgPrice30d: row.avg_price_30d,
     currentPrice: row.current_price,
     lowestPriceAllTime: row.lowest_price_all_time,
     discountRate: row.discount_rate,
+    has30dHistory,
     updatedAt: row.updated_at,
     updatedLabel: formatRelativeTime(row.updated_at),
     affiliateUrl: row.affiliate_url,
     badgeNote: row.badge_note ?? undefined,
     priceHistory,
+  };
+
+  const pricing = getProductPricing(baseProduct);
+  return {
+    ...baseProduct,
+    discountRate: pricing.discountRate,
   };
 }
 
@@ -122,6 +171,7 @@ export async function fetchProductsFromSupabase(): Promise<FetchDealsResult> {
       category,
       platform,
       thumbnail_url,
+      original_price,
       avg_price_30d,
       current_price,
       lowest_price_all_time,
@@ -148,8 +198,12 @@ export async function fetchProductsFromSupabase(): Promise<FetchDealsResult> {
   }
 
   const rows = (data ?? []) as unknown as ProductRow[];
+  const cleanProducts = rows
+    .filter((row) => !isNoisyProductName(row.name))
+    .map(mapRowToProduct);
+
   return {
     status: "ready",
-    products: rows.map(mapRowToProduct),
+    products: cleanProducts,
   };
 }

@@ -10,6 +10,7 @@ create table if not exists public.products (
   category text not null check (category in ('생필품', '가전/디지털', '식품', '생활용품')),
   platform text not null check (platform in ('쿠팡', '토스')),
   thumbnail_url text not null,
+  original_price integer check (original_price is null or original_price >= 0),
   avg_price_30d integer not null check (avg_price_30d >= 0),
   current_price integer not null check (current_price >= 0),
   lowest_price_all_time integer not null check (lowest_price_all_time >= 0),

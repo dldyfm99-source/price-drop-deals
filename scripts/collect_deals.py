@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import hmac
 import os
+import re
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -29,7 +30,7 @@ HTTP_TIMEOUT_SEC = 20
 
 # 쿠팡 파트너스 베스트 카테고리 ID -> 사이트 카테고리 매핑
 COUPANG_CATEGORIES: list[tuple[int, str]] = [
-    (1024, "생필품"),      # 생활용품(생필품)
+    (1014, "생필품"),      # 생활용품(화장지/세제/생필품)
     (1016, "가전/디지털"),  # 가전디지털
     (1012, "식품"),        # 식품
     (1015, "생활용품"),    # 홈인테리어/생활용품
@@ -48,15 +49,99 @@ def require_env(name: str) -> str:
     return value
 
 
-def infer_site_category(category_name: str, fallback: str = "생활용품") -> str:
-    text = (category_name or "").lower()
-    if any(k in text for k in ["식품", "음료", "생수", "간식", "과자", "만두", "라면", "커피", "건강"]):
-        return "식품"
-    if any(k in text for k in ["가전", "디지털", "컴퓨터", "모바일", "이어폰", "노트북", "tv", "청소기"]):
+NOISY_PRODUCT_PATTERNS = [
+    re.compile(r"(입장권|이용권|티켓|교환권|금액권|예약권|숙박권|패키지권|뷔페권)", re.IGNORECASE),
+    re.compile(r"^[♥♡★☆※\s]*스탠다드\s*$"),
+    re.compile(r"^[A-Za-z]?[0-9]{1,2}\.\s*.*(입장권|이용권|한정수량)"),
+]
+
+FOOD_KEYWORDS = [
+    "로켓프레시", "냉동", "김치", "묵은지", "쭈꾸미", "사과", "딸기", "과일",
+    "마늘", "깻잎", "두부", "구운란", "대란", "계란", "달걀", "숙주", "콩나물",
+    "오이", "알배기", "양배추", "양파", "대파", "청경채", "고추", "버섯", "파프리카",
+    "감자", "고구마", "식빵", "빵", "크래커", "주스", "두유", "우유", "요거트",
+    "생수", "샘물", "보리", "탄산", "음료", "흰밥", "햇반", "육개장", "캐모마일",
+    "만두", "라면", "과자", "고기", "삼겹살", "닭가슴살", "간식", "식품", "커피원두",
+    "믹스커피", "캡슐커피", "차류", "티백", "건강식품",
+]
+
+NON_FOOD_OVERRIDES = [
+    "커피머신", "정수기", "에그찜기", "전자레인지", "주방저울", "트레이", "에어프라이어",
+]
+
+ESSENTIALS_KEYWORDS = [
+    "화장지", "휴지", "물티슈", "기저귀", "마스크", "바디워시", "샴푸", "린스",
+    "치약", "칫솔", "세제", "섬유유연제", "건전지", "핫팩", "지퍼백", "롤백", "위생백",
+    "생필품",
+]
+
+ELECTRONICS_KEYWORDS = [
+    "가전", "디지털", "컴퓨터", "모바일", "이어폰", "에어팟", "버즈", "노트북", "tv",
+    "청소기", "충전기", "어댑터", "멀티탭", "마우스", "키보드", "가습기", "고데기",
+    "전자레인지", "커피머신", "에그찜기", "usb", "전기요",
+]
+
+
+def is_noisy_product(name: str) -> bool:
+    clean = (name or "").strip()
+    if not clean:
+        return True
+    for pattern in NOISY_PRODUCT_PATTERNS:
+        if pattern.search(clean):
+            return True
+    meaningful = re.sub(r"[^가-힣a-zA-Z0-9]", "", clean)
+    return len(meaningful) <= 4
+
+
+def infer_site_category(
+    product_name: str, category_name: str = "", fallback: str = "생활용품"
+) -> str:
+    combined = f"{product_name or ''} {category_name or ''}".lower()
+
+    if any(k in combined for k in NON_FOOD_OVERRIDES):
+        if any(k in combined for k in ["트레이", "주방저울"]):
+            return "생활용품"
         return "가전/디지털"
-    if any(k in text for k in ["화장지", "세제", "기저귀", "물티슈", "생필품", "욕실", "샴푸", "치약"]):
+
+    if any(k in combined for k in FOOD_KEYWORDS):
+        return "식품"
+
+    if any(k in combined for k in ELECTRONICS_KEYWORDS):
+        return "가전/디지털"
+
+    if any(k in combined for k in ESSENTIALS_KEYWORDS):
         return "생필품"
+
     return fallback
+
+
+def extract_original_price(item: dict[str, Any], current_price: int) -> int | None:
+    for field in ("originalPrice", "listPrice", "basePrice", "saleOriginalPrice"):
+        raw = item.get(field)
+        if raw is None:
+            continue
+        try:
+            val = int(round(float(raw)))
+            if val > current_price:
+                return val
+        except (TypeError, ValueError):
+            continue
+
+    # API가 정가 대신 할인율(discountRate)을 내려주는 경우 역산
+    for rate_field in ("discountRate", "saleDiscountRate"):
+        raw_rate = item.get(rate_field)
+        if raw_rate is None:
+            continue
+        try:
+            rate = float(raw_rate)
+            if 1 <= rate < 95:
+                estimated = int(round(current_price / (1 - rate / 100.0) / 10.0) * 10)
+                if estimated > current_price:
+                    return estimated
+        except (TypeError, ValueError):
+            continue
+
+    return None
 
 
 class CoupangPartnersClient:
@@ -246,8 +331,9 @@ def collect_and_sync(dry_run: bool = False) -> None:
     try:
         for item in coupang.fetch_goldbox():
             pid = str(item.get("productId") or "").strip()
-            if pid and pid not in collected:
-                cat = infer_site_category(str(item.get("categoryName") or ""))
+            pname = str(item.get("productName") or "").strip()
+            if pid and pid not in collected and not is_noisy_product(pname):
+                cat = infer_site_category(pname, str(item.get("categoryName") or ""))
                 collected[pid] = (item, cat, True)
     except Exception as exc:
         print(f"[collect_deals] 골드박스 조회 경고: {exc}", file=sys.stderr)
@@ -257,8 +343,12 @@ def collect_and_sync(dry_run: bool = False) -> None:
         try:
             for item in coupang.fetch_best_category(cat_id, limit=20):
                 pid = str(item.get("productId") or "").strip()
-                if pid and pid not in collected:
-                    collected[pid] = (item, site_category, False)
+                pname = str(item.get("productName") or "").strip()
+                if pid and pid not in collected and not is_noisy_product(pname):
+                    refined_cat = infer_site_category(
+                        pname, str(item.get("categoryName") or ""), fallback=site_category
+                    )
+                    collected[pid] = (item, refined_cat, False)
         except Exception as exc:
             print(f"[collect_deals] 카테고리 {cat_id} 조회 경고: {exc}", file=sys.stderr)
 
@@ -283,22 +373,22 @@ def collect_and_sync(dry_run: bool = False) -> None:
 
         existing = supabase.get_existing_product("쿠팡", external_id)
         logs = supabase.get_recent_price_logs(existing["id"], days=30) if existing else []
+        original_price = extract_original_price(item, current_price)
 
         # 최근 30일 평균가 계산
         if logs:
             avg_price_30d = int(round(sum(int(row["price"]) for row in logs) / len(logs)))
         else:
-            # 최초 수집 시 API에 정상가/기준가가 있으면 참고, 없으면 현재가를 기준가로 이력 누적 시작
-            raw_base = item.get("originalPrice") or item.get("basePrice") or current_price
-            try:
-                base_price = int(round(float(raw_base)))
-            except (TypeError, ValueError):
-                base_price = current_price
-            avg_price_30d = base_price if base_price > current_price else current_price
+            avg_price_30d = current_price
 
-        if avg_price_30d > 0 and current_price < avg_price_30d:
+        # 할인율 계산: 30일 평균가 하락 우선, 30일 데이터 없으면 정가 대비 할인율 계산
+        if len(logs) >= 2 and avg_price_30d > current_price:
             discount_rate = min(
                 99, max(0, int(round((avg_price_30d - current_price) / avg_price_30d * 100)))
+            )
+        elif original_price and original_price > current_price:
+            discount_rate = min(
+                99, max(0, int(round((original_price - current_price) / original_price * 100)))
             )
         else:
             discount_rate = 0
@@ -322,6 +412,7 @@ def collect_and_sync(dry_run: bool = False) -> None:
             "category": site_category,
             "platform": "쿠팡",
             "thumbnail_url": thumbnail_url or "/images/samdasoo-water.svg",
+            "original_price": original_price,
             "avg_price_30d": avg_price_30d,
             "current_price": current_price,
             "lowest_price_all_time": lowest_price_all_time,
