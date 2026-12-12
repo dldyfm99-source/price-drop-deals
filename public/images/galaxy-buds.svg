@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" fill="none">
+  <rect width="320" height="320" rx="24" fill="#F1F5F9"/>
+  <circle cx="160" cy="164" r="96" fill="#E2E8F0"/>
+  <!-- Charging case -->
+  <rect x="86" y="76" width="148" height="162" rx="34" fill="#FFFFFF" stroke="#94A3B8" stroke-width="3.5"/>
+  <rect x="94" y="84" width="132" height="58" rx="26" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <line x1="88" y1="146" x2="232" y2="146" stroke="#CBD5E1" stroke-width="2.5"/>
+  <!-- Buds inside -->
+  <rect x="122" y="102" width="22" height="58" rx="11" fill="#E2E8F0" stroke="#64748B" stroke-width="2.5"/>
+  <rect x="176" y="102" width="22" height="58" rx="11" fill="#E2E8F0" stroke="#64748B" stroke-width="2.5"/>
+  <line x1="133" y1="112" x2="133" y2="146" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
+  <line x1="187" y1="112" x2="187" y2="146" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
+  <!-- LED -->
+  <circle cx="160" cy="166" r="4" fill="#22C55E"/>
+  <rect x="104" y="256" width="112" height="28" rx="14" fill="#0F172A"/>
+  <text x="160" y="275" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="13" fill="#FFFFFF">Buds3 Pro</text>
+</svg>
