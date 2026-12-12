@@ -169,6 +169,25 @@ def build_threads_post_text(product: dict[str, Any], hook: str, site_url: str) -
     return f"{first_line}\n\n{trimmed_hook}\n\n{price_block}"[:THREADS_MAX_CHARS]
 
 
+def resolve_threads_user_id(access_token: str) -> str:
+    env_user_id = os.getenv("THREADS_USER_ID", "").strip()
+    if env_user_id:
+        return env_user_id
+
+    resp = requests.get(
+        f"{THREADS_API_BASE}/me",
+        params={"fields": "id,username", "access_token": access_token},
+        timeout=HTTP_TIMEOUT_SEC,
+    )
+    resp.raise_for_status()
+    data = resp.json()
+    user_id = str(data.get("id") or "").strip()
+    if not user_id:
+        raise RuntimeError(f"Threads User ID 자동 조회 실패: {resp.text}")
+    print(f"[post_threads] Threads User ID 자동 조회 완료: {user_id} (@{data.get('username', '')})")
+    return user_id
+
+
 def publish_to_threads(user_id: str, access_token: str, text: str) -> str:
     # Step 1: 텍스트 미디어 컨테이너 생성
     create_resp = requests.post(
@@ -233,8 +252,8 @@ def run(dry_run: bool = False) -> None:
         print("[post_threads] --dry-run 모드이므로 실제 발행 및 last_posted_at 갱신을 생략합니다.")
         return
 
-    threads_user_id = require_env("THREADS_USER_ID")
     threads_access_token = require_env("THREADS_ACCESS_TOKEN")
+    threads_user_id = resolve_threads_user_id(threads_access_token)
 
     published_id = publish_to_threads(threads_user_id, threads_access_token, post_text)
     mark_product_posted(supabase_url, supabase_service_key, product["id"])
