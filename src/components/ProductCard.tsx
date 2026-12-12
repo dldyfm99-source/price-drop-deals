@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, LineChart, TrendingDown } from "lucide-react";
+import { ExternalLink, LineChart, Sparkles, TrendingDown } from "lucide-react";
 import { Product, formatWon } from "@/data/products";
 
 interface ProductCardProps {
@@ -16,32 +16,34 @@ export default function ProductCard({ product, onOpenChart }: ProductCardProps) 
     hasDiscount && product.currentPrice <= product.lowestPriceAllTime;
 
   return (
-    <article className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all duration-200 hover:border-slate-300 hover:shadow-md">
+    <article className="felt-card group flex flex-col justify-between overflow-hidden">
       {/* Main Content: Horizontal on mobile, vertical on sm+ */}
-      <div className="flex flex-row gap-3.5 p-3.5 sm:flex-col sm:gap-3 sm:p-4">
+      <div className="relative z-10 flex flex-row gap-3.5 p-4 sm:flex-col sm:gap-3 sm:p-4.5">
         {/* Thumbnail */}
-        <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-white sm:aspect-square sm:h-auto sm:w-full">
+        <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-2xl border-2 border-[#efe5d5] bg-white p-1.5 sm:aspect-square sm:h-auto sm:w-full">
           <img
             src={product.thumbnail}
             alt={product.name}
             loading="lazy"
-            className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+            className="h-full w-full rounded-xl object-contain transition-transform duration-300 group-hover:scale-[1.04]"
           />
-          {/* Discount Rate Badge (or Goldbox / Live Tracking Badge) */}
+
+          {/* Hand-stitched Felt Patch Badge */}
           {hasDiscount ? (
-            <span className="absolute top-2 left-2 inline-flex items-center gap-0.5 rounded-lg bg-rose-600 px-2 py-0.5 text-xs font-extrabold tracking-tight text-white shadow-sm sm:px-2.5 sm:py-1 sm:text-sm">
-              <TrendingDown className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+            <span className="felt-patch-berry font-display absolute top-2 left-2 inline-flex items-center gap-0.5 rounded-xl px-2.5 py-0.5 text-xs tracking-tight text-white sm:px-3 sm:py-1 sm:text-sm">
+              <TrendingDown className="h-3.5 w-3.5" />
               -{product.discountRate}%
             </span>
           ) : (
-            <span className="absolute top-2 left-2 inline-flex items-center rounded-lg bg-slate-900/85 px-2 py-0.5 text-[11px] font-bold tracking-tight text-white shadow-sm backdrop-blur-xs sm:px-2.5 sm:py-1 sm:text-xs">
-              {product.badgeNote === "골드박스" ? "골드박스" : "실시간 특가"}
+            <span className="felt-patch-honey font-display absolute top-2 left-2 inline-flex items-center gap-1 rounded-xl px-2.5 py-0.5 text-[11px] text-white sm:px-2.5 sm:py-1 sm:text-xs">
+              <Sparkles className="h-3 w-3" />
+              {product.badgeNote === "골드박스" ? "골드박스" : "사자구 픽"}
             </span>
           )}
 
-          {/* All-time low pill on desktop thumbnail */}
+          {/* All-time low stitched pill on desktop */}
           {isAllTimeLow && (
-            <span className="absolute bottom-2 left-2 hidden rounded-md bg-slate-900/85 px-2 py-0.5 text-[11px] font-bold text-amber-300 backdrop-blur-xs sm:inline-flex">
+            <span className="felt-patch-cocoa font-display absolute bottom-2 left-2 hidden rounded-lg px-2 py-0.5 text-[11px] text-[#ffe1a8] sm:inline-flex">
               역대 최저가
             </span>
           )}
@@ -50,38 +52,38 @@ export default function ProductCard({ product, onOpenChart }: ProductCardProps) 
         {/* Info */}
         <div className="flex min-w-0 flex-1 flex-col justify-between">
           <div>
-            {/* Badges Row */}
+            {/* Felt Patch Tags Row */}
             <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
               <span
-                className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-bold leading-none ${
+                className={`inline-flex items-center rounded-lg border border-dashed px-2 py-0.5 text-[11px] font-bold leading-none ${
                   isCoupang
-                    ? "border-rose-200 bg-rose-50 text-rose-600"
-                    : "border-blue-200 bg-blue-50 text-[#0064FF]"
+                    ? "border-[#e7b2af] bg-[#fbe9e8] text-[#c33c36]"
+                    : "border-[#b5cde9] bg-[#e9f2fc] text-[#2860b5]"
                 }`}
               >
                 {product.platform}
               </span>
-              <span className="inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium leading-none text-slate-600">
+              <span className="inline-flex items-center rounded-lg border border-dashed border-[#dfd2be] bg-[#f6efe3] px-2 py-0.5 text-[11px] font-semibold leading-none text-[#755e4b]">
                 {product.category}
               </span>
-              {product.badgeNote && (
+              {product.badgeNote && product.badgeNote !== "골드박스" && (
                 <span
-                  className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-none ${
+                  className={`inline-flex items-center rounded-lg px-2 py-0.5 text-[11px] font-semibold leading-none ${
                     product.badgeNote === "역대 최저가"
-                      ? "bg-amber-50 text-amber-700"
-                      : "bg-emerald-50 text-emerald-700"
+                      ? "bg-[#fef2d8] text-[#b46514]"
+                      : "bg-[#e9f4eb] text-[#2f7a49]"
                   }`}
                 >
                   {product.badgeNote}
                 </span>
               )}
-              <span className="ml-auto text-[11px] text-slate-400">
+              <span className="ml-auto text-[11px] font-medium text-[#9c8672]">
                 {product.updatedLabel}
               </span>
             </div>
 
             {/* Product Name */}
-            <h2 className="line-clamp-2 text-[14px] font-semibold leading-snug text-slate-900 sm:min-h-[2.6rem] sm:text-[15px]">
+            <h2 className="line-clamp-2 text-[14px] font-bold leading-snug text-[#3a291e] sm:min-h-[2.6rem] sm:text-[15px]">
               {product.name}
             </h2>
           </div>
@@ -89,23 +91,23 @@ export default function ProductCard({ product, onOpenChart }: ProductCardProps) 
           {/* Pricing Section */}
           <div className="mt-2.5 sm:mt-3">
             {savings > 0 ? (
-              <div className="flex items-center gap-1.5 text-xs text-slate-400">
+              <div className="flex items-center gap-1.5 text-xs text-[#9b8572]">
                 <span>30일 평균</span>
-                <span className="line-through decoration-slate-400">
+                <span className="line-through decoration-[#b7a28e]">
                   {formatWon(product.avgPrice30d)}
                 </span>
               </div>
             ) : (
-              <div className="text-[11px] font-medium text-slate-400">
-                30일 가격 추이 수집 중
+              <div className="text-[11px] font-medium text-[#9b8572]">
+                사자구가 30일 가격 추이 기록 중
               </div>
             )}
             <div className="mt-0.5 flex flex-wrap items-baseline gap-2">
-              <span className="text-lg font-extrabold tracking-tight text-slate-950 sm:text-xl">
+              <span className="text-lg font-extrabold tracking-tight text-[#2e1f16] sm:text-xl">
                 {formatWon(product.currentPrice)}
               </span>
               {savings > 0 && (
-                <span className="text-xs font-bold text-rose-600">
+                <span className="rounded-md bg-[#fdeae8] px-1.5 py-0.5 text-xs font-extrabold text-[#c83d37]">
                   -{formatWon(savings)}
                 </span>
               )}
@@ -115,13 +117,13 @@ export default function ProductCard({ product, onOpenChart }: ProductCardProps) 
       </div>
 
       {/* Action Buttons */}
-      <div className="grid grid-cols-2 gap-2 border-t border-slate-100 bg-slate-50/70 px-3.5 py-2.5 sm:px-4 sm:py-3">
+      <div className="relative z-10 grid grid-cols-2 gap-2.5 border-t border-dashed border-[#e5d8c4] bg-[#faf4e9]/85 px-4 py-3">
         <button
           type="button"
           onClick={() => onOpenChart(product)}
-          className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 active:scale-[0.99] sm:text-[13px]"
+          className="felt-btn-secondary inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold sm:text-[13px]"
         >
-          <LineChart className="h-4 w-4 text-slate-500" />
+          <LineChart className="h-4 w-4 text-[#8c6b4f]" />
           가격 그래프
         </button>
 
@@ -129,7 +131,7 @@ export default function ProductCard({ product, onOpenChart }: ProductCardProps) 
           href={product.affiliateUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-rose-700 active:scale-[0.99] sm:text-[13px]"
+          className="felt-btn-primary inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold sm:text-[13px]"
         >
           최저가 보기
           <ExternalLink className="h-3.5 w-3.5" />

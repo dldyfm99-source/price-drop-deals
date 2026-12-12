@@ -1,18 +1,160 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f5f6f8;
-  --foreground: #0f172a;
+  --felt-bg: #f5efe4;
+  --felt-card: #fffdf8;
+  --felt-ink: #3a291e;
+  --felt-muted: #7b6654;
+  --felt-honey: #d97a2b;
+  --felt-berry: #d34942;
+  --felt-stitch: rgba(186, 160, 128, 0.58);
 }
 
 html,
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: var(--felt-bg);
+  color: var(--felt-ink);
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont,
     "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-jua), "Apple SD Gothic Neo", sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Warm oatmeal wool-felt board texture */
+.felt-canvas {
+  background-color: #f5efe4;
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(255, 245, 226, 0.85) 0%, transparent 48%),
+    radial-gradient(circle at 86% 12%, rgba(244, 224, 198, 0.45) 0%, transparent 44%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='feltNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23feltNoise)' opacity='0.055'/%3E%3C/svg%3E");
+}
+
+/* Stitched felt header sheet */
+.felt-header {
+  background-color: #fbf7ef;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='hNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23hNoise)' opacity='0.04'/%3E%3C/svg%3E");
+  border-bottom: 2px dashed #dfd1bc;
+  box-shadow: 0 4px 16px rgba(92, 65, 38, 0.06);
+}
+
+/* Thick cut-out felt patch card with inner hand-stitched frame */
+.felt-card {
+  position: relative;
+  background-color: #fffdf8;
+  border: 1.5px solid #e9decb;
+  border-radius: 24px;
+  box-shadow:
+    0 5px 14px rgba(88, 61, 35, 0.07),
+    0 2px 0 #e5d7c1,
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.felt-card::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1.5px dashed rgba(196, 173, 142, 0.5);
+  border-radius: 19px;
+  pointer-events: none;
+}
+
+.felt-card:hover {
+  transform: translateY(-2px);
+  border-color: #d8c2a3;
+  box-shadow:
+    0 10px 24px rgba(88, 61, 35, 0.11),
+    0 3px 0 #decbb0,
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Felt stitched patches */
+.felt-patch-berry {
+  background-color: #d34942;
+  border: 1.5px dashed rgba(255, 240, 238, 0.72);
+  box-shadow: 0 2px 6px rgba(164, 46, 40, 0.28);
+}
+
+.felt-patch-honey {
+  background-color: #d97a2b;
+  border: 1.5px dashed rgba(255, 245, 232, 0.72);
+  box-shadow: 0 2px 6px rgba(173, 91, 24, 0.25);
+}
+
+.felt-patch-cocoa {
+  background-color: #4a3525;
+  border: 1.5px dashed rgba(235, 214, 190, 0.52);
+  box-shadow: 0 2px 6px rgba(58, 41, 30, 0.24);
+}
+
+/* Tactile plush felt buttons */
+.felt-btn-primary {
+  background-color: #d34942;
+  color: #fffdf9;
+  border: 1.5px dashed rgba(255, 236, 233, 0.65);
+  box-shadow: 0 3px 0 #a3312b, 0 4px 10px rgba(163, 49, 43, 0.2);
+  transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.12s ease;
+}
+
+.felt-btn-primary:hover {
+  background-color: #c13d36;
+}
+
+.felt-btn-primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #a3312b;
+}
+
+.felt-btn-secondary {
+  background-color: #f4ece0;
+  color: #4a3525;
+  border: 1.5px dashed #cbb89d;
+  box-shadow: 0 2px 0 #d9c8b0;
+  transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.12s ease;
+}
+
+.felt-btn-secondary:hover {
+  background-color: #ebe0cf;
+}
+
+.felt-btn-secondary:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 0.5px 0 #d9c8b0;
+}
+
+/* Stitched felt search input */
+.felt-input {
+  background-color: #fffdf8;
+  border: 2px dashed #d8c6ae;
+  box-shadow: inset 0 2px 5px rgba(92, 65, 38, 0.05);
+}
+
+.felt-input:focus {
+  border-style: solid;
+  border-color: #d97a2b;
+  box-shadow: 0 0 0 4px rgba(217, 122, 43, 0.14);
+}
+
+/* Stitched felt modal */
+.felt-modal {
+  position: relative;
+  background-color: #fffdf8;
+  border: 2px solid #e5d6be;
+  box-shadow: 0 20px 50px rgba(58, 41, 30, 0.28);
+}
+
+.felt-modal::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1.5px dashed rgba(196, 173, 142, 0.55);
+  border-radius: 22px;
+  pointer-events: none;
 }
 
 .no-scrollbar::-webkit-scrollbar {

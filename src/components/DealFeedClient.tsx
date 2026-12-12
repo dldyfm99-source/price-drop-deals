@@ -8,7 +8,7 @@ import {
   Flame,
   RefreshCw,
   Search,
-  TrendingDown,
+  Sparkles,
   X,
 } from "lucide-react";
 import {
@@ -94,35 +94,45 @@ export default function DealFeedClient() {
   }, [products, searchQuery, selectedCategory, sortBy]);
 
   return (
-    <div className="min-h-screen bg-[#f5f6f8] pb-16">
-      {/* 1. 최상단 고정 바 (sticky top-0) */}
-      <div className="sticky top-0 z-50 w-full border-b border-slate-800 bg-slate-900/95 px-3 py-2 text-center text-[11px] leading-snug text-slate-100 backdrop-blur-sm sm:text-xs">
+    <div className="felt-canvas min-h-screen pb-16">
+      {/* 1. 최상단 고정 바 (sticky top-0) - 코코아 펠트 리본 */}
+      <div className="sticky top-0 z-50 w-full border-b-2 border-dashed border-[#6d523e] bg-[#3d2b1f]/95 px-3 py-2 text-center text-[11px] leading-snug text-[#f7eee2] backdrop-blur-sm sm:text-xs">
         <p className="mx-auto max-w-5xl">
           [광고] 쿠팡 파트너스 및 토스쇼핑 쉐어링크 활동의 일환으로, 링크 구매 시 일정액의 수수료를 제공받습니다.
         </p>
       </div>
 
-      {/* 2. 상단 헤더 */}
-      <header className="border-b border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-        <div className="mx-auto max-w-5xl px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
-          {/* Title Row */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-600 text-white shadow-xs">
-                <TrendingDown className="h-4 w-4 stroke-[2.5]" />
+      {/* 2. 상단 펠트 브랜드 헤더 (사자구 양모 펠트 마스코트) */}
+      <header className="felt-header">
+        <div className="mx-auto max-w-5xl px-4 pt-4 pb-3.5 sm:px-6 sm:pt-5">
+          {/* Mascot & Brand Title Row */}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 sm:gap-3.5">
+              {/* Needle-felted Sajagu Mascot Medallion */}
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl border-2 border-dashed border-[#d99d62] bg-[#f6f1e7] p-0.5 shadow-[0_4px_10px_rgba(145,92,42,0.18)] sm:h-16 sm:w-16">
+                <img
+                  src="/images/sajagu-felt.jpg"
+                  alt="사자구 양모 펠트 마스코트"
+                  className="h-full w-full rounded-xl object-cover"
+                />
               </div>
+
               <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-lg font-extrabold tracking-tight text-slate-950 sm:text-xl">
-                    실시간 가격 급락 특가
-                  </h1>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-extrabold text-rose-600 ring-1 ring-rose-200/80">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rose-500" />
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="felt-patch-honey font-display inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] text-white">
+                    <Sparkles className="h-3 w-3" />
+                    사자구 특가 공방
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#eab5b2] bg-[#fdf0ef] px-2 py-0.5 text-[10px] font-extrabold text-[#c83d37]">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#d34942]" />
                     LIVE
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 sm:text-xs">
-                  최근 30일 평균가 대비 급락한 쿠팡·토스 핫딜 모아보기
+                <h1 className="font-display mt-1 text-xl text-[#3a291e] sm:text-2xl">
+                  실시간 가격 급락 특가
+                </h1>
+                <p className="text-[11px] font-medium text-[#7b6654] sm:text-xs">
+                  사자구가 30분마다 골라오는 쿠팡·토스 최저가 핫딜
                 </p>
               </div>
             </div>
@@ -132,7 +142,7 @@ export default function DealFeedClient() {
               onClick={() => void loadProducts(true)}
               disabled={isRefreshing || loadState.status === "loading"}
               aria-label="특가 목록 새로고침"
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="felt-btn-secondary inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${
@@ -145,33 +155,33 @@ export default function DealFeedClient() {
             </button>
           </div>
 
-          {/* Search Input */}
-          <div className="relative mt-3.5">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          {/* Stitched Felt Search Input */}
+          <div className="relative mt-4">
+            <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#9c846f]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="상품명 검색 (예: 삼다수, 에어팟, 비비고, 다우니)"
+              placeholder="사자구에게 상품 찾아달라기 (예: 에어팟, 생수, 커피, 베개)"
               aria-label="상품명 검색"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-10 pl-10 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-100 focus:outline-none"
+              className="felt-input w-full rounded-2xl py-2.5 pr-10 pl-10.5 text-sm font-medium text-[#3a291e] placeholder:text-[#a6907b] transition-all focus:outline-none"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
                 aria-label="검색어 지우기"
-                className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded-full p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+                className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded-full bg-[#efe5d5] p-1 text-[#7b6654] hover:bg-[#e3d3bc] hover:text-[#3a291e]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
 
-          {/* Horizontal Scrollable Category Tabs */}
+          {/* Horizontal Scrollable Felt Patch Category Tabs */}
           <nav
             aria-label="카테고리 선택"
-            className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
+            className="no-scrollbar -mx-4 mt-3.5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
           >
             {CATEGORIES.map((category) => {
               const isSelected = selectedCategory === category;
@@ -180,10 +190,10 @@ export default function DealFeedClient() {
                   key={category}
                   type="button"
                   onClick={() => setSelectedCategory(category)}
-                  className={`shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition-all sm:text-[13px] ${
+                  className={`font-display shrink-0 cursor-pointer rounded-2xl px-4 py-1.5 text-sm transition-all ${
                     isSelected
-                      ? "bg-slate-900 text-white shadow-xs"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      ? "felt-patch-cocoa text-[#fffaf2]"
+                      : "border border-dashed border-[#d8c6ae] bg-[#f4ece0] text-[#6d5745] hover:bg-[#ebe0ce]"
                   }`}
                 >
                   {category}
@@ -195,32 +205,32 @@ export default function DealFeedClient() {
       </header>
 
       {/* Main Feed */}
-      <main className="mx-auto max-w-5xl px-4 pt-4 sm:px-6 sm:pt-5">
+      <main className="mx-auto max-w-5xl px-4 pt-5 sm:px-6 sm:pt-6">
         {/* Toolbar: Count + Sort */}
-        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 sm:text-sm">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#6e5846] sm:text-sm">
             <span className="inline-flex items-center gap-1.5">
-              <Flame className="h-4 w-4 text-rose-500" />총{" "}
-              <strong className="font-extrabold text-slate-950">
+              <Flame className="h-4 w-4 text-[#d34942]" />총{" "}
+              <strong className="font-display text-base text-[#3a291e]">
                 {filteredProducts.length}
               </strong>
-              개 급락 특가
+              개 특가
             </span>
             {loadState.status === "ready" && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+              <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#a9cfb4] bg-[#ebf6ee] px-2.5 py-0.5 text-[10px] font-bold text-[#2f7a49]">
                 <Database className="h-3 w-3" />
-                Supabase 연동됨
+                실시간 연동
               </span>
             )}
           </div>
 
-          {/* Sort Options */}
+          {/* Stitched Felt Sort Toggle */}
           <div
             role="group"
             aria-label="정렬 기준"
-            className="flex items-center gap-1 rounded-xl border border-slate-200/90 bg-white p-1"
+            className="flex items-center gap-1 rounded-2xl border-2 border-dashed border-[#dfd1bc] bg-[#fffdf8] p-1 shadow-[0_2px_6px_rgba(88,61,35,0.05)]"
           >
-            <ArrowDownWideNarrow className="ml-1.5 hidden h-3.5 w-3.5 text-slate-400 sm:block" />
+            <ArrowDownWideNarrow className="ml-1.5 hidden h-3.5 w-3.5 text-[#9c846f] sm:block" />
             {SORT_OPTIONS.map((option) => {
               const active = sortBy === option.value;
               return (
@@ -228,10 +238,10 @@ export default function DealFeedClient() {
                   key={option.value}
                   type="button"
                   onClick={() => setSortBy(option.value)}
-                  className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors sm:text-xs ${
+                  className={`cursor-pointer rounded-xl px-2.5 py-1 text-[11px] font-bold transition-colors sm:text-xs ${
                     active
-                      ? "bg-rose-50 text-rose-600"
-                      : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                      ? "bg-[#fbe9e8] text-[#c83d37]"
+                      : "text-[#7b6654] hover:bg-[#f5ede0] hover:text-[#3a291e]"
                   }`}
                 >
                   {option.label}
@@ -243,19 +253,16 @@ export default function DealFeedClient() {
 
         {/* Loading Skeleton */}
         {loadState.status === "loading" && (
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-4"
-              >
+              <div key={idx} className="felt-card p-4">
                 <div className="flex gap-3.5 sm:flex-col">
-                  <div className="h-28 w-28 shrink-0 animate-pulse rounded-xl bg-slate-200 sm:aspect-square sm:h-auto sm:w-full" />
+                  <div className="h-28 w-28 shrink-0 animate-pulse rounded-2xl bg-[#ede4d6] sm:aspect-square sm:h-auto sm:w-full" />
                   <div className="flex-1 space-y-2.5 py-1">
-                    <div className="h-4 w-24 animate-pulse rounded bg-slate-200" />
-                    <div className="h-4 w-full animate-pulse rounded bg-slate-200" />
-                    <div className="h-4 w-3/4 animate-pulse rounded bg-slate-200" />
-                    <div className="mt-3 h-6 w-28 animate-pulse rounded bg-slate-200" />
+                    <div className="h-4 w-24 animate-pulse rounded-lg bg-[#ede4d6]" />
+                    <div className="h-4 w-full animate-pulse rounded-lg bg-[#ede4d6]" />
+                    <div className="h-4 w-3/4 animate-pulse rounded-lg bg-[#ede4d6]" />
+                    <div className="mt-3 h-6 w-28 animate-pulse rounded-lg bg-[#ede4d6]" />
                   </div>
                 </div>
               </div>
@@ -265,37 +272,38 @@ export default function DealFeedClient() {
 
         {/* Not Configured State */}
         {loadState.status === "not_configured" && (
-          <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-6 text-center">
-            <Database className="mx-auto h-9 w-9 text-amber-600" />
-            <h2 className="mt-3 text-base font-extrabold text-slate-900">
+          <div className="felt-card p-8 text-center">
+            <img
+              src="/images/sajagu-felt.jpg"
+              alt="사자구"
+              className="mx-auto h-16 w-16 rounded-2xl border-2 border-dashed border-[#d99d62]"
+            />
+            <h2 className="font-display mt-3 text-lg text-[#3a291e]">
               Supabase 연결 키를 입력해 주세요
             </h2>
-            <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-600 sm:text-sm">
-              프로젝트 루트의 <code className="rounded bg-white px-1.5 py-0.5 font-mono text-amber-900">.env.local</code> 파일에{" "}
-              <code className="rounded bg-white px-1.5 py-0.5 font-mono text-amber-900">NEXT_PUBLIC_SUPABASE_URL</code>과{" "}
-              <code className="rounded bg-white px-1.5 py-0.5 font-mono text-amber-900">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>를
-              입력한 뒤 개발 서버를 재시작하면 실제 DB 데이터가 표시됩니다.
+            <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#7b6654] sm:text-sm">
+              <code className="rounded bg-[#f4ece0] px-1.5 py-0.5 font-mono text-[#a64b17]">
+                .env.local
+              </code>{" "}
+              파일에 Supabase URL과 키를 입력하면 실시간 특가가 표시됩니다.
             </p>
           </div>
         )}
 
         {/* Error State */}
         {loadState.status === "error" && (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-6 text-center">
-            <AlertCircle className="mx-auto h-9 w-9 text-rose-600" />
-            <h2 className="mt-3 text-base font-extrabold text-slate-900">
-              Supabase 데이터를 불러오지 못했습니다
+          <div className="felt-card p-8 text-center">
+            <AlertCircle className="mx-auto h-9 w-9 text-[#d34942]" />
+            <h2 className="font-display mt-3 text-lg text-[#3a291e]">
+              특가 데이터를 불러오지 못했어요
             </h2>
-            <p className="mx-auto mt-1.5 max-w-md text-xs text-rose-700 sm:text-sm">
+            <p className="mx-auto mt-1.5 max-w-md text-xs text-[#c83d37] sm:text-sm">
               {loadState.message}
-            </p>
-            <p className="mt-1 text-xs text-slate-500">
-              SQL Editor에서 테이블·RLS 쿼리를 실행했는지와 `.env.local` 키를 확인해 주세요.
             </p>
             <button
               type="button"
               onClick={() => void loadProducts(true)}
-              className="mt-4 cursor-pointer rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
+              className="felt-btn-primary mt-4 cursor-pointer rounded-xl px-5 py-2 text-xs font-bold"
             >
               다시 시도
             </button>
@@ -305,7 +313,7 @@ export default function DealFeedClient() {
         {/* Ready State */}
         {loadState.status === "ready" &&
           (filteredProducts.length > 0 ? (
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filteredProducts.map((product) => (
                 <ProductCard
                   key={product.id}
@@ -315,30 +323,38 @@ export default function DealFeedClient() {
               ))}
             </div>
           ) : products.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-              <Database className="h-8 w-8 text-emerald-500" />
-              <p className="mt-3 text-sm font-bold text-slate-800">
-                Supabase DB에 정상 연결되었습니다!
+            <div className="felt-card flex flex-col items-center justify-center px-6 py-16 text-center">
+              <img
+                src="/images/sajagu-felt.jpg"
+                alt="사자구"
+                className="h-20 w-20 rounded-2xl border-2 border-dashed border-[#d99d62]"
+              />
+              <p className="font-display mt-3 text-base text-[#3a291e]">
+                사자구가 특가 상품을 찾고 있어요!
               </p>
-              <p className="mt-1 text-xs text-slate-500">
-                아직 <code className="rounded bg-slate-100 px-1 py-0.5 font-mono">products</code> 테이블에 등록된 상품이 없습니다. 테스트 상품을 추가하면 바로 표시됩니다.
+              <p className="mt-1 text-xs text-[#7b6654]">
+                잠시 후 새로고침하시면 최신 특가가 올라옵니다.
               </p>
               <button
                 type="button"
                 onClick={() => void loadProducts(true)}
-                className="mt-4 cursor-pointer rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
+                className="felt-btn-secondary mt-4 cursor-pointer rounded-xl px-4 py-2 text-xs font-bold"
               >
                 목록 새로고침
               </button>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-              <Search className="h-8 w-8 text-slate-300" />
-              <p className="mt-3 text-sm font-bold text-slate-700">
-                검색 조건에 맞는 특가 상품이 없습니다.
+            <div className="felt-card flex flex-col items-center justify-center px-6 py-16 text-center">
+              <img
+                src="/images/sajagu-felt.jpg"
+                alt="사자구"
+                className="h-20 w-20 rounded-2xl border-2 border-dashed border-[#d99d62] opacity-90"
+              />
+              <p className="font-display mt-3 text-base text-[#3a291e]">
+                찾으시는 상품이 아직 없어요!
               </p>
-              <p className="mt-1 text-xs text-slate-500">
-                다른 검색어나 카테고리를 선택해 보세요.
+              <p className="mt-1 text-xs text-[#7b6654]">
+                다른 검색어나 카테고리를 눌러 구경해 보세요.
               </p>
               <button
                 type="button"
@@ -346,13 +362,25 @@ export default function DealFeedClient() {
                   setSearchQuery("");
                   setSelectedCategory("전체");
                 }}
-                className="mt-4 cursor-pointer rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
+                className="felt-btn-primary mt-4 cursor-pointer rounded-xl px-5 py-2 text-xs font-bold"
               >
                 전체 상품 보기
               </button>
             </div>
           ))}
       </main>
+
+      {/* Cozy Felt Footer */}
+      <footer className="mx-auto mt-12 max-w-5xl px-4 text-center sm:px-6">
+        <div className="inline-flex items-center gap-2 rounded-full border border-dashed border-[#d8c6ae] bg-[#fbf7ef] px-4 py-2 text-xs font-semibold text-[#7b6654]">
+          <img
+            src="/images/sajagu-felt.jpg"
+            alt="사자구"
+            className="h-5 w-5 rounded-full object-cover"
+          />
+          <span>사자구 실시간 특가 · 매일 30분마다 자동 업데이트</span>
+        </div>
+      </footer>
 
       {/* Price History Modal */}
       <PriceChartModal

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { ExternalLink, TrendingDown, X } from "lucide-react";
+import { ExternalLink, Sparkles, TrendingDown, X } from "lucide-react";
 import {
   CartesianGrid,
   Line,
@@ -37,17 +37,18 @@ function CustomTooltip({
   const diff = price - avgPrice30d;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white/95 px-3 py-2 text-xs shadow-lg backdrop-blur-xs">
-      <p className="font-semibold text-slate-500">{label}</p>
-      <p className="mt-0.5 text-sm font-extrabold text-slate-950">
+    <div className="rounded-2xl border-2 border-dashed border-[#d8c4a8] bg-[#fffdf8]/95 px-3 py-2 text-xs shadow-lg backdrop-blur-xs">
+      <p className="font-bold text-[#8c735d]">{label}</p>
+      <p className="mt-0.5 text-sm font-extrabold text-[#2e1f16]">
         {formatWon(price)}
       </p>
       <p
-        className={`mt-0.5 text-[11px] font-semibold ${
-          diff <= 0 ? "text-rose-600" : "text-slate-500"
+        className={`mt-0.5 text-[11px] font-bold ${
+          diff <= 0 ? "text-[#d34942]" : "text-[#7b6654]"
         }`}
       >
-        30일 평균 대비 {diff <= 0 ? `-${formatWon(Math.abs(diff))}` : `+${formatWon(diff)}`}
+        30일 평균 대비{" "}
+        {diff <= 0 ? `-${formatWon(Math.abs(diff))}` : `+${formatWon(diff)}`}
       </p>
     </div>
   );
@@ -93,47 +94,48 @@ export default function PriceChartModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#2a1c12]/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="price-chart-modal-title"
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+        className="felt-modal w-full max-w-lg overflow-hidden rounded-t-[28px] sm:rounded-[28px]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile grab handle */}
-        <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
-          <div className="h-1 w-10 rounded-full bg-slate-300" />
+        <div className="relative z-10 flex justify-center pt-3 pb-1 sm:hidden">
+          <div className="h-1.5 w-11 rounded-full bg-[#d8c6ae]" />
         </div>
 
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 pt-3 pb-4 sm:pt-5">
+        <div className="relative z-10 flex items-start justify-between gap-3 border-b-2 border-dashed border-[#e8dbc7] px-6 pt-3 pb-4 sm:pt-5">
           <div className="min-w-0">
             <div className="mb-1.5 flex items-center gap-1.5">
               <span
-                className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-bold leading-none ${
+                className={`inline-flex items-center rounded-lg border border-dashed px-2 py-0.5 text-[11px] font-bold leading-none ${
                   isCoupang
-                    ? "border-rose-200 bg-rose-50 text-rose-600"
-                    : "border-blue-200 bg-blue-50 text-[#0064FF]"
+                    ? "border-[#e7b2af] bg-[#fbe9e8] text-[#c33c36]"
+                    : "border-[#b5cde9] bg-[#e9f2fc] text-[#2860b5]"
                 }`}
               >
                 {product.platform}
               </span>
               {product.discountRate > 0 ? (
-                <span className="inline-flex items-center gap-0.5 rounded-md bg-rose-600 px-2 py-0.5 text-[11px] font-extrabold leading-none text-white">
+                <span className="felt-patch-berry font-display inline-flex items-center gap-0.5 rounded-lg px-2 py-0.5 text-[11px] leading-none text-white">
                   <TrendingDown className="h-3 w-3" />-{product.discountRate}%
                 </span>
               ) : (
-                <span className="inline-flex items-center rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-bold leading-none text-white">
-                  실시간 추적중
+                <span className="felt-patch-honey font-display inline-flex items-center gap-0.5 rounded-lg px-2 py-0.5 text-[11px] leading-none text-white">
+                  <Sparkles className="h-3 w-3" />
+                  가격 추적중
                 </span>
               )}
             </div>
             <h3
               id="price-chart-modal-title"
-              className="line-clamp-2 text-base font-bold leading-snug text-slate-900"
+              className="line-clamp-2 text-base font-bold leading-snug text-[#3a291e]"
             >
               {product.name}
             </h3>
@@ -143,50 +145,46 @@ export default function PriceChartModal({
             type="button"
             onClick={onClose}
             aria-label="모달 닫기"
-            className="shrink-0 cursor-pointer rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            className="shrink-0 cursor-pointer rounded-full border border-dashed border-[#d8c6ae] bg-[#f7f0e4] p-1.5 text-[#7b6654] transition-colors hover:bg-[#eee2cf] hover:text-[#3a291e]"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="px-5 py-4">
-          {/* 3-Column Summary Cards: 역대 최저가 / 30일 평균가 / 현재가 */}
-          <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-2xl border border-blue-100 bg-blue-50/70 px-3 py-2.5 text-center">
-              <p className="text-[11px] font-semibold text-blue-600">
-                역대 최저가
-              </p>
-              <p className="mt-1 text-sm font-extrabold tracking-tight text-blue-950 sm:text-base">
+        <div className="relative z-10 px-6 py-4">
+          {/* 3-Column Felt Stat Patches: 역대 최저가 / 30일 평균가 / 현재가 */}
+          <div className="grid grid-cols-3 gap-2.5">
+            <div className="rounded-2xl border-2 border-dashed border-[#bcd2ec] bg-[#eef5fd] px-3 py-2.5 text-center">
+              <p className="text-[11px] font-bold text-[#2b62b8]">역대 최저가</p>
+              <p className="mt-1 text-sm font-extrabold tracking-tight text-[#1e3f73] sm:text-base">
                 {formatWon(product.lowestPriceAllTime)}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/80 bg-slate-50 px-3 py-2.5 text-center">
-              <p className="text-[11px] font-semibold text-slate-500">
-                30일 평균가
-              </p>
-              <p className="mt-1 text-sm font-extrabold tracking-tight text-slate-700 sm:text-base">
+            <div className="rounded-2xl border-2 border-dashed border-[#dcd0bc] bg-[#f7f1e6] px-3 py-2.5 text-center">
+              <p className="text-[11px] font-bold text-[#7d6754]">30일 평균가</p>
+              <p className="mt-1 text-sm font-extrabold tracking-tight text-[#4a3525] sm:text-base">
                 {formatWon(product.avgPrice30d)}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-rose-200 bg-rose-50/80 px-3 py-2.5 text-center">
-              <p className="text-[11px] font-semibold text-rose-600">현재가</p>
-              <p className="mt-1 text-sm font-extrabold tracking-tight text-rose-600 sm:text-base">
+            <div className="rounded-2xl border-2 border-dashed border-[#eab4b1] bg-[#fdf0ef] px-3 py-2.5 text-center">
+              <p className="text-[11px] font-bold text-[#c83d37]">현재가</p>
+              <p className="mt-1 text-sm font-extrabold tracking-tight text-[#c83d37] sm:text-base">
                 {formatWon(product.currentPrice)}
               </p>
             </div>
           </div>
 
           {/* Chart Container */}
-          <div className="mt-4 rounded-2xl border border-slate-100 bg-slate-50/60 p-3">
+          <div className="mt-4 rounded-2xl border-2 border-dashed border-[#e5d8c4] bg-[#faf4e9]/85 p-3.5">
             <div className="mb-2 flex items-center justify-between px-1">
-              <span className="text-xs font-bold text-slate-700">
+              <span className="font-display text-sm text-[#4a3525]">
                 최근 30일 가격 변동 추이
               </span>
-              <span className="flex items-center gap-1.5 text-[11px] text-slate-500">
-                <span className="inline-block h-0.5 w-3.5 border-t-2 border-dashed border-slate-400" />
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[#87705c]">
+                <span className="inline-block h-0.5 w-3.5 border-t-2 border-dashed border-[#a68f78]" />
                 30일 평균가
               </span>
             </div>
@@ -198,21 +196,21 @@ export default function PriceChartModal({
                   margin={{ top: 10, right: 12, left: -10, bottom: 2 }}
                 >
                   <CartesianGrid
-                    strokeDasharray="3 3"
+                    strokeDasharray="4 4"
                     vertical={false}
-                    stroke="#e2e8f0"
+                    stroke="#e5d7c3"
                   />
                   <XAxis
                     dataKey="date"
-                    tick={{ fontSize: 11, fill: "#64748b" }}
+                    tick={{ fontSize: 11, fill: "#7b6654" }}
                     tickLine={false}
-                    axisLine={{ stroke: "#cbd5e1" }}
+                    axisLine={{ stroke: "#d6c5ad" }}
                     interval="preserveStartEnd"
                   />
                   <YAxis
                     domain={[yMin, yMax]}
                     tickFormatter={formatYAxis}
-                    tick={{ fontSize: 11, fill: "#64748b" }}
+                    tick={{ fontSize: 11, fill: "#7b6654" }}
                     tickLine={false}
                     axisLine={false}
                     width={52}
@@ -224,25 +222,25 @@ export default function PriceChartModal({
                   />
                   <ReferenceLine
                     y={product.avgPrice30d}
-                    stroke="#94a3b8"
+                    stroke="#a68f78"
                     strokeDasharray="4 4"
                     strokeWidth={1.5}
                   />
                   <Line
                     type="monotone"
                     dataKey="price"
-                    stroke="#e11d48"
-                    strokeWidth={2.75}
+                    stroke="#d34942"
+                    strokeWidth={3}
                     dot={{
-                      r: 3,
-                      fill: "#ffffff",
-                      stroke: "#e11d48",
+                      r: 3.5,
+                      fill: "#fffdf8",
+                      stroke: "#d34942",
                       strokeWidth: 2,
                     }}
                     activeDot={{
-                      r: 5.5,
-                      fill: "#e11d48",
-                      stroke: "#ffffff",
+                      r: 6,
+                      fill: "#d34942",
+                      stroke: "#fffdf8",
                       strokeWidth: 2,
                     }}
                   />
@@ -253,11 +251,11 @@ export default function PriceChartModal({
         </div>
 
         {/* Footer CTA */}
-        <div className="flex gap-2.5 border-t border-slate-100 bg-slate-50/80 px-5 py-3.5">
+        <div className="relative z-10 flex gap-2.5 border-t-2 border-dashed border-[#e8dbc7] bg-[#faf4e9] px-6 py-4">
           <button
             type="button"
             onClick={onClose}
-            className="w-24 shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white py-3 text-sm font-bold text-slate-600 transition-colors hover:bg-slate-100"
+            className="felt-btn-secondary w-24 shrink-0 cursor-pointer rounded-xl py-3 text-sm font-bold"
           >
             닫기
           </button>
@@ -265,7 +263,7 @@ export default function PriceChartModal({
             href={product.affiliateUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-600 py-3 text-sm font-bold text-white shadow-xs transition-colors hover:bg-rose-700"
+            className="felt-btn-primary inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl py-3 text-sm font-bold"
           >
             {product.platform}에서 최저가 보기
             <ExternalLink className="h-4 w-4" />
