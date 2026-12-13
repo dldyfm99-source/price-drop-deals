@@ -39,7 +39,9 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/collect_deals.py
 
+      # 스레드 자동 발행 비활성화 (다시 켜려면 아래 if: false 줄을 제거하세요)
       - name: 2. Generate hook with Gemini & publish to Threads
+        if: false
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
