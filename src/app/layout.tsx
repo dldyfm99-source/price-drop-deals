@@ -10,9 +10,9 @@ const jua = Jua({
 });
 
 export const metadata: Metadata = {
-  title: "사자구 실시간 특가 | 펠트 감성 쿠팡·토스 최저가 트래커",
+  title: "하린하린픽 실시간 특가 | 펠트 감성 쿠팡·토스 최저가 트래커",
   description:
-    "사자구가 30분마다 찾아오는 쿠팡·토스 실시간 가격 급락 특가와 30일 가격 변동 그래프를 한눈에 확인하세요.",
+    "하린하린픽이 30분마다 찾아오는 쿠팡·토스 실시간 가격 급락 특가와 30일 가격 변동 그래프를 한눈에 확인하세요.",
   icons: {
     icon: "/images/sajagu-felt.jpg",
     apple: "/images/sajagu-felt.jpg",

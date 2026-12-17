@@ -43,7 +43,7 @@ export default function TopDealsSection({
             </h2>
           </div>
           <p className="mt-0.5 text-[11px] font-medium text-[#7b6654] sm:text-xs">
-            사자구가 실시간으로 뽑은 오늘의 최고 혜택 상품 3가지
+            하린하린픽이 실시간으로 뽑은 오늘의 최고 혜택 상품 3가지
           </p>
         </div>
         <span className="text-[11px] font-bold text-[#9c846f] sm:hidden">

@@ -42,7 +42,7 @@ export default function ProductCard({ product, onOpenChart }: ProductCardProps) 
           ) : (
             <span className="felt-patch-honey font-display absolute top-2 left-2 inline-flex items-center gap-1 rounded-xl px-2.5 py-0.5 text-[11px] text-white sm:px-2.5 sm:py-1 sm:text-xs">
               <Sparkles className="h-3 w-3" />
-              {product.badgeNote === "골드박스" ? "골드박스" : "사자구 픽"}
+              {product.badgeNote === "골드박스" ? "골드박스" : "하린하린픽"}
             </span>
           )}
 
@@ -114,7 +114,7 @@ export default function ProductCard({ product, onOpenChart }: ProductCardProps) 
               </div>
             ) : (
               <div className="text-[11px] font-medium text-[#9b8572]">
-                사자구가 30일 가격 추이 기록 중
+                하린하린픽이 30일 가격 추이 기록 중
               </div>
             )}
 

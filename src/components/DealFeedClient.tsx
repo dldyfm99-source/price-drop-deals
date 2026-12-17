@@ -192,7 +192,7 @@ export default function DealFeedClient() {
               <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl border-2 border-dashed border-[#d99d62] bg-[#f6f1e7] p-0.5 shadow-[0_4px_10px_rgba(145,92,42,0.18)] sm:h-16 sm:w-16">
                 <img
                   src="/images/sajagu-felt.jpg"
-                  alt="사자구 양모 펠트 마스코트"
+                  alt="하린하린픽 마스코트"
                   className="h-full w-full rounded-xl object-cover"
                 />
               </div>
@@ -201,7 +201,7 @@ export default function DealFeedClient() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="felt-patch-honey font-display inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] text-white">
                     <Sparkles className="h-3 w-3" />
-                    사자구 특가 공방
+                    하린하린픽 특가 공방
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#eab5b2] bg-[#fdf0ef] px-2 py-0.5 text-[10px] font-extrabold text-[#c83d37]">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#d34942]" />
@@ -212,7 +212,7 @@ export default function DealFeedClient() {
                   실시간 가격 급락 특가
                 </h1>
                 <p className="text-[11px] font-medium text-[#7b6654] sm:text-xs">
-                  사자구가 30분마다 골라오는 쿠팡·토스 최저가 핫딜
+                  하린하린픽이 30분마다 골라오는 쿠팡·토스 최저가 핫딜
                 </p>
               </div>
             </div>
@@ -242,7 +242,7 @@ export default function DealFeedClient() {
                 href={THREADS_CHANNEL_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="사자구 스레드 급락 알림방 바로가기"
+                aria-label="하린하린픽 스레드 급락 알림방 바로가기"
                 className="felt-patch-honey inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-white transition-transform hover:brightness-95 active:translate-y-0.5"
               >
                 <Bell className="h-3.5 w-3.5" />
@@ -275,7 +275,7 @@ export default function DealFeedClient() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="사자구에게 상품 찾아달라기 (예: 에어팟, 생수, 과일, 핫팩)"
+              placeholder="하린하린픽에서 상품 찾아보기 (예: 에어팟, 생수, 과일, 핫팩)"
               aria-label="상품명 검색"
               className="felt-input w-full rounded-2xl py-2.5 pr-10 pl-10.5 text-sm font-medium text-[#3a291e] placeholder:text-[#a6907b] transition-all focus:outline-none"
             />
@@ -461,7 +461,7 @@ export default function DealFeedClient() {
           <div className="felt-card p-8 text-center">
             <img
               src="/images/sajagu-felt.jpg"
-              alt="사자구"
+              alt="하린하린픽"
               className="mx-auto h-16 w-16 rounded-2xl border-2 border-dashed border-[#d99d62]"
             />
             <h2 className="font-display mt-3 text-lg text-[#3a291e]">
@@ -512,11 +512,11 @@ export default function DealFeedClient() {
             <div className="felt-card flex flex-col items-center justify-center px-6 py-16 text-center">
               <img
                 src="/images/sajagu-felt.jpg"
-                alt="사자구"
+                alt="하린하린픽"
                 className="h-20 w-20 rounded-2xl border-2 border-dashed border-[#d99d62]"
               />
               <p className="font-display mt-3 text-base text-[#3a291e]">
-                사자구가 특가 상품을 찾고 있어요!
+                하린하린픽이 특가 상품을 찾고 있어요!
               </p>
               <p className="mt-1 text-xs text-[#7b6654]">
                 잠시 후 새로고침하시면 최신 특가가 올라옵니다.
@@ -533,7 +533,7 @@ export default function DealFeedClient() {
             <div className="felt-card flex flex-col items-center justify-center px-6 py-16 text-center">
               <img
                 src="/images/sajagu-felt.jpg"
-                alt="사자구"
+                alt="하린하린픽"
                 className="h-20 w-20 rounded-2xl border-2 border-dashed border-[#d99d62] opacity-90"
               />
               <p className="font-display mt-3 text-base text-[#3a291e]">
@@ -562,10 +562,10 @@ export default function DealFeedClient() {
         <div className="inline-flex items-center gap-2 rounded-full border border-dashed border-[#d8c6ae] bg-[#fbf7ef] px-4 py-2 text-xs font-semibold text-[#7b6654]">
           <img
             src="/images/sajagu-felt.jpg"
-            alt="사자구"
+            alt="하린하린픽"
             className="h-5 w-5 rounded-full object-cover"
           />
-          <span>사자구 실시간 특가 · 매일 30분마다 자동 업데이트</span>
+          <span>하린하린픽 실시간 특가 · 매일 30분마다 자동 업데이트</span>
         </div>
       </footer>
 
